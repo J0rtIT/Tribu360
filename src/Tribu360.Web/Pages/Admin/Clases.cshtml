@@ -40,7 +40,7 @@
                                     <td>@c.Discipline.Name @if (!c.IsActive) { <span class="badge badge--muted">Pausada</span> }</td>
                                     <td>@(c.TrainerProfile?.User.FullName ?? "—")</td>
                                     <td class="num">@c.Capacity</td>
-                                    <td class="actions"><form method="post" asp-page-handler="ToggleSchedule" asp-route-id="@c.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(c.IsActive ? "Pausar" : "Activar")</span></button></form></td>
+                                    <td class="actions"><a class="btn btn--ghost btn--sm" asp-route-edit="@c.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" asp-fragment="form-clase"><span class="btn__label">Editar</span></a><form method="post" asp-page-handler="ToggleSchedule" asp-route-id="@c.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(c.IsActive ? "Pausar" : "Activar")</span></button></form></td>
                                 </tr>
                             }
                         </tbody>
@@ -49,19 +49,26 @@
             }
         </section>
         <div class="stack" style="--gap:20px">
-            <section class="card card--paper">
-                <h2 class="t-h3" style="margin-bottom:18px">Agregar clase al horario</h2>
+            <section class="card card--paper" id="form-clase">
+                <div class="split" style="margin-bottom:18px">
+                    <h2 class="t-h3">@(Model.Edit is null ? "Agregar clase al horario" : "Editar clase")</h2>
+                    @if (Model.Edit is not null) { <a class="link t-small" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")">Cancelar edición</a> }
+                </div>
+                @if (Model.Edit is not null)
+                {
+                    <p class="t-small" style="margin-bottom:14px">Si cambias la hora, el lugar, el entrenador o la disciplina, los atletas con reserva reciben un aviso. Con reservas futuras no se puede cambiar el día.</p>
+                }
                 @if (Model.Disciplines.Count == 0)
                 {
                     <p class="t-small">Primero crea una disciplina.</p>
                 }
                 else
                 {
-                    <form method="post" asp-page-handler="Schedule" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" class="form">
+                    <form method="post" asp-page-handler="Schedule" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" asp-route-edit="@Model.Edit" class="form">
                         <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
                         <div class="form__row">
                             <div class="field"><label asp-for="Input.DisciplineId">Disciplina</label>
-                                <select asp-for="Input.DisciplineId" class="input">@foreach (var d in Model.Disciplines.Where(x => x.IsActive)) { <option value="@d.Id">@d.Name</option> }</select></div>
+                                <select asp-for="Input.DisciplineId" class="input">@foreach (var d in Model.Disciplines.Where(x => x.IsActive || x.Id == Model.Input.DisciplineId)) { <option value="@d.Id">@d.Name</option> }</select></div>
                             <div class="field"><label asp-for="Input.TrainerProfileId">Entrenador</label>
                                 <select asp-for="Input.TrainerProfileId" class="input" asp-items="Model.Trainers"><option value="">Sin asignar</option></select></div>
                         </div>
@@ -75,7 +82,7 @@
                             <div class="field"><label asp-for="Input.Capacity">Cupo</label><input asp-for="Input.Capacity" class="input" type="number" min="1" max="200" /></div>
                         </div>
                         <div class="field"><label asp-for="Input.Location">Lugar (opcional)</label><input asp-for="Input.Location" class="input" placeholder="Área de TRX, parque, etc." /></div>
-                        <div><button class="btn" type="submit"><span class="btn__label">Agregar al horario</span><partial name="_Arrow" /></button></div>
+                        <div><button class="btn" type="submit"><span class="btn__label">@(Model.Edit is null ? "Agregar al horario" : "Guardar cambios")</span><partial name="_Arrow" /></button></div>
                     </form>
                 }
             </section>
@@ -84,8 +91,20 @@
                 <ul role="list" class="roster">
                     @foreach (var d in Model.Disciplines)
                     {
-                        <li><span><strong>@d.Name</strong>@if (!d.IsActive) { <span class="badge badge--muted">Oculta</span> }</span>
-                            <form method="post" asp-page-handler="ToggleDiscipline" asp-route-id="@d.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(d.IsActive ? "Ocultar" : "Mostrar")</span></button></form></li>
+                        <li class="stack" style="--gap:8px">
+                            <div class="split"><span><strong>@d.Name</strong>@if (!d.IsActive) { <span class="badge badge--muted">Oculta</span> }</span>
+                                <form method="post" asp-page-handler="ToggleDiscipline" asp-route-id="@d.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(d.IsActive ? "Ocultar" : "Mostrar")</span></button></form></div>
+                            <details>
+                                <summary class="link t-small">Renombrar o describir</summary>
+                                <form method="post" asp-page-handler="RenameDiscipline" asp-route-id="@d.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" class="form" style="margin-top:10px">
+                                    <div class="form__row">
+                                        <div class="field"><label for="dn-@d.Id">Nombre</label><input id="dn-@d.Id" name="name" class="input" value="@d.Name" maxlength="60" required /></div>
+                                        <div class="field"><label for="dd-@d.Id">Descripción</label><input id="dd-@d.Id" name="description" class="input" value="@d.Description" maxlength="300" /></div>
+                                    </div>
+                                    <div><button class="btn btn--sm" type="submit"><span class="btn__label">Guardar</span></button></div>
+                                </form>
+                            </details>
+                        </li>
                     }
                 </ul>
                 <form method="post" asp-page-handler="Discipline" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" class="form" style="margin-top:16px">

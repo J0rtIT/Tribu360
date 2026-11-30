@@ -8,7 +8,7 @@ using Tribu360.Web.Services;
 
 namespace Tribu360.Web.Pages.Admin;
 
-public class PublicacionesModel(AppDbContext db, IBusinessClock clock) : AppPageModel
+public class PublicacionesModel(AppDbContext db, IBusinessClock clock, NotificationService notifications) : AppPageModel
 {
     public class InputModel
     {
@@ -32,12 +32,14 @@ public class PublicacionesModel(AppDbContext db, IBusinessClock clock) : AppPage
             ModelState.AddModelError("Input.EventDate", "Un evento necesita fecha.");
         if (!ModelState.IsValid) { await LoadAsync(ct); return Page(); }
 
-        db.Posts.Add(new Post
+        var post = new Post
         {
             Kind = Input.Kind, Title = Input.Title.Trim(), Summary = Input.Summary.Trim(),
             Body = string.IsNullOrWhiteSpace(Input.Body) ? null : Input.Body.Trim(),
             EventDate = Input.EventDate, Location = Input.Location?.Trim(), PublishedAt = clock.Now, IsPinned = Input.IsPinned
-        });
+        };
+        db.Posts.Add(post);
+        if (post.IsPinned) await AnnounceAsync(post, ct);
         await db.SaveChangesAsync(ct);
         Flash("Publicación creada.");
         return RedirectToPage();
@@ -58,10 +60,15 @@ public class PublicacionesModel(AppDbContext db, IBusinessClock clock) : AppPage
         var p = await db.Posts.FindAsync([id], ct);
         if (p is null) return NotFound();
         p.IsPinned = !p.IsPinned;
+        if (p.IsPinned && p.IsPublished) await AnnounceAsync(p, ct);
         await db.SaveChangesAsync(ct);
         Flash(p.IsPinned ? "Publicación fijada arriba." : "Publicación desfijada.");
         return RedirectToPage();
     }
+
+    /// <summary>Una publicación fijada es un aviso para toda la tribu.</summary>
+    private Task AnnounceAsync(Post p, CancellationToken ct) =>
+        notifications.QueueForEveryoneAsync($"{p.Kind}: {p.Title}", p.Summary, "/Comunidad", exceptUserId: UserId, ct: ct);
 
     private async Task LoadAsync(CancellationToken ct) =>
         Items = await db.Posts.AsNoTracking().OrderByDescending(p => p.PublishedAt).Take(50).ToListAsync(ct);

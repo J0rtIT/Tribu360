@@ -85,7 +85,7 @@ public class DisponibilidadModel(AppDbContext db) : AppPageModel
     {
         var p = await db.Trainers.AsNoTracking().Include(t => t.Availability).FirstOrDefaultAsync(t => t.UserId == UserId, ct);
         HasProfile = p is not null;
-        Slots = p?.Availability.OrderBy(a => ((int)a.DayOfWeek + 6) % 7).ThenBy(a => a.StartTime).ToList() ?? [];
+        Slots = p?.Availability.OrderBy(a => a.DayOfWeek.MondayIndex()).ThenBy(a => a.StartTime).ToList() ?? [];
         return p;
     }
 }

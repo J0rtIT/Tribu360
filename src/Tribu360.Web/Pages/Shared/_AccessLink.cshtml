@@ -1,0 +1,14 @@
+@model (string Name, Tribu360.Web.Services.AccessLink Access, int Days)
+@if (Model.Access.Emailed)
+{
+    <div class="alert alert--ok" role="status">Enviamos a @Model.Name un correo con el enlace para elegir su contraseña (vence en @Model.Days días).</div>
+}
+else
+{
+    <div class="alert" role="status">
+        <div class="stack" style="--gap:8px;width:100%">
+            <p>@(Model.Access.EmailError is null ? "El correo no está configurado." : Model.Access.EmailError) Comparte este enlace con @Model.Name (por WhatsApp, por ejemplo). Vence en @Model.Days días y solo sirve una vez.</p>
+            <input class="input" readonly value="@Model.Access.Link" aria-label="Enlace de acceso" data-select-on-focus />
+        </div>
+    </div>
+}

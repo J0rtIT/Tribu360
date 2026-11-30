@@ -37,6 +37,7 @@
                     @if (User.IsInRole(Roles.Trainer)) { <a asp-page="/Entrenador/Index" aria-current="@Cur("/Entrenador")">Mi agenda</a> }
                     @if (User.IsInRole(Roles.Athlete)) { <a asp-page="/Atleta/Index" aria-current="@Cur("/Atleta")">Mi panel</a> }
                     <div class="nav__user">
+                        @await Component.InvokeAsync("NotificationBell")
                         <form method="post" asp-page="/Cuenta/Salir">
                             <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Salir</span></button>
                         </form>

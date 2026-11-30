@@ -26,6 +26,9 @@ public static class DbSeeder
 
         await db.Database.MigrateAsync();
 
+        // Los planes vienen de appsettings.json en todos los entornos.
+        await sp.GetRequiredService<PlanCatalog>().SyncAsync();
+
         foreach (var role in Roles.All)
             if (!await roles.RoleExistsAsync(role))
                 await roles.CreateAsync(new IdentityRole(role));
@@ -51,14 +54,6 @@ public static class DbSeeder
         if (demoPassword is null) return;
 
         var today = clock.Today;
-
-        var plans = new[]
-        {
-            new MembershipPlan { Name = "Básico", Description = "Entrenamiento grupal 3 veces por semana.", MonthlyFee = 30, SessionsPerWeek = 3 },
-            new MembershipPlan { Name = "Máquina", Description = "Entrenamiento grupal ilimitado.", MonthlyFee = 45, SessionsPerWeek = 6 },
-            new MembershipPlan { Name = "Evolution 360", Description = "Grupal ilimitado y dos sesiones personales al mes.", MonthlyFee = 70, SessionsPerWeek = 6 }
-        };
-        db.MembershipPlans.AddRange(plans);
 
         var trainerData = new[]
         {
@@ -103,10 +98,12 @@ public static class DbSeeder
         }
         db.ClassSchedules.Add(new ClassSchedule { Discipline = movilidad, TrainerProfile = t2, DayOfWeek = DayOfWeek.Saturday, StartTime = new(9, 0), Capacity = 20, Location = "Parque" });
         await db.SaveChangesAsync();
-        db.Memberships.Add(new Membership { AthleteId = athlete.Id, MembershipPlanId = plans[1].Id, StartDate = today.AddMonths(-4), PaidThrough = today.AddDays(12) });
+        var demoPlan = await db.MembershipPlans.Where(p => p.IsActive).OrderBy(p => p.MonthlyFee).Skip(1).FirstOrDefaultAsync()
+            ?? await db.MembershipPlans.FirstAsync(p => p.IsActive);
+        db.Memberships.Add(new Membership { AthleteId = athlete.Id, MembershipPlanId = demoPlan.Id, StartDate = today.AddMonths(-4), PaidThrough = today.AddDays(12) });
         db.Payments.Add(new Payment
         {
-            AthleteId = athlete.Id, Amount = 45, Currency = Currency.USD, Method = PaymentMethod.PagoMovil,
+            AthleteId = athlete.Id, Amount = demoPlan.MonthlyFee, Currency = demoPlan.Currency, Method = PaymentMethod.PagoMovil,
             Concept = PaymentConcept.Mensualidad, Reference = "004512", PaidOn = today.AddDays(-18),
             Status = PaymentStatus.Conciliado, ReviewedAt = clock.Now.AddDays(-17), CreatedAt = clock.Now.AddDays(-18)
         });
@@ -115,7 +112,17 @@ public static class DbSeeder
             AthleteId = athlete.Id, Amount = 15, Currency = Currency.USD, Method = PaymentMethod.Zelle,
             Concept = PaymentConcept.Evento, Reference = "ZL-88231", PaidOn = today.AddDays(-1), CreatedAt = clock.Now.AddDays(-1)
         });
+        // Tasas de ejemplo para desarrollo (fuente "Demo": no son tasas oficiales). Cada lunes y jueves de las últimas tres semanas.
+        for (var d = today.AddDays(-21); d <= today; d = d.AddDays(1))
+            if (d.DayOfWeek is DayOfWeek.Monday or DayOfWeek.Thursday || d == today)
+                db.ExchangeRates.Add(new ExchangeRate { Date = d, VesPerUsd = 240m + (d.DayNumber - today.DayNumber) * -0.6m, Source = "Demo", RecordedById = "seed", RecordedAt = d.ToDateTime(new TimeOnly(9, 0)) });
+        db.Payments.Add(new Payment
+        {
+            AthleteId = athlete.Id, Amount = decimal.Round(demoPlan.MonthlyFee * 240m, 2), Currency = Currency.VES, Method = PaymentMethod.PagoMovil,
+            Concept = PaymentConcept.Mensualidad, Reference = "019934", PaidOn = today, CreatedAt = clock.Now.AddHours(-2)
+        });
         db.Expenses.AddRange(
+            new Expense { Category = ExpenseCategory.Servicios, Description = "Electricidad", Amount = 6000, Currency = Currency.VES, Date = today.AddDays(-2) },
             new Expense { Category = ExpenseCategory.Alquiler, Description = "Alquiler del espacio", Amount = 250, Currency = Currency.USD, Date = new DateOnly(today.Year, today.Month, 1) },
             new Expense { Category = ExpenseCategory.Equipos, Description = "Kettlebells y bandas", Amount = 120, Currency = Currency.USD, Date = today.AddDays(-3) });
         db.Posts.AddRange(

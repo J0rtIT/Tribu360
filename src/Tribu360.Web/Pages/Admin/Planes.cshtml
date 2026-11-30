@@ -1,0 +1,30 @@
+@page
+@model Tribu360.Web.Pages.Admin.PlanesModel
+@{ ViewData["Title"] = "Planes"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Planes", "Los planes, sus precios y sesiones se definen en appsettings.json, en la sección Plans.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="alert" role="note">
+        Para cambiar un precio, edita <strong>Plans:Items</strong> en appsettings.json del servidor y guarda: la app aplica el cambio sin reiniciar.
+        La <strong>Key</strong> de cada plan no debe cambiar, porque une el plan con las membresías de los atletas. Un plan que se quita del archivo queda inactivo y conserva su historial.
+    </div>
+    <div class="grid" style="--min:280px">
+        @foreach (var r in Model.Items)
+        {
+            <article class="card @(r.Plan.IsActive ? "" : "card--paper")">
+                <div class="split" style="margin-bottom:10px">
+                    <h2 class="t-h3">@r.Plan.Name</h2>
+                    <span class="badge @(r.Plan.IsActive ? "badge--ok" : "badge--muted")">@(r.Plan.IsActive ? "Activo" : "Inactivo")</span>
+                </div>
+                <p class="t-num" style="font-size:36px;font-weight:600;line-height:1">@Display.Money(r.Plan.MonthlyFee, r.Plan.Currency)<span class="t-small"> / mes</span></p>
+                <p class="t-small" style="margin-top:6px">@(r.Ves is { } ves && r.Plan.Currency == Currency.USD ? $"≈ {Display.Money(ves, Currency.VES)} a la tasa del {Model.Rate!.Date:dd/MM}" : r.Plan.Currency == Currency.USD ? "Sin tasa para mostrar el precio en Bs" : "")</p>
+                @if (!string.IsNullOrWhiteSpace(r.Plan.Description)) { <p style="margin-top:12px">@r.Plan.Description</p> }
+                <dl class="t-small" style="margin-top:14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px">
+                    <dt>Clave</dt><dd><code>@r.Plan.Key</code></dd>
+                    <dt>Sesiones</dt><dd>@r.Plan.SessionsPerWeek por semana</dd>
+                    <dt>Atletas</dt><dd>@r.Athletes (@r.Solvent solventes)</dd>
+                </dl>
+            </article>
+        }
+    </div>
+</div>

@@ -41,8 +41,18 @@ Spec-first, como plantea el TEG: primero se especifica y después se implementa.
 - La referencia es obligatoria salvo en efectivo.
 - Una misma referencia con el mismo método no se puede reportar dos veces, salvo que la anterior se haya rechazado.
 - La administración concilia o rechaza el pago; para rechazar debe dar un motivo.
-- Una mensualidad conciliada en la moneda del plan extiende la solvencia un mes por cada cuota completa.
-- El resumen mensual muestra ingresos conciliados, gastos por categoría y resultado neto, por moneda y sin convertir.
+- Los planes (tres) se definen en `appsettings.json`, sección `Plans`, con clave estable, nombre, precio, moneda y sesiones. Se sincronizan con la base al arrancar y al guardar el archivo, sin reiniciar. Un plan que se quita queda inactivo y conserva su historial.
+- La administración registra la tasa oficial de bolívares por dólar (BCV). Una tasa rige desde su fecha hasta que se registre otra y se marca vencida pasados `ExchangeRate:MaxAgeDays` días.
+- Al conciliar se fija la tasa del día del pago y su equivalente en dólares. Un pago en bolívares sin tasa para esa fecha no se concilia.
+- Una mensualidad conciliada extiende la solvencia un mes por cada cuota completa, comparando en dólares con un margen de `ExchangeRate:TolerancePercent`.
+- El resumen mensual muestra lo cobrado y lo gastado en cada moneda, y un consolidado en dólares (gastos por categoría incluidos). Los movimientos en bolívares sin tasa se cuentan aparte.
+- Los precios en dólares se muestran también en bolívares a la tasa vigente.
+
+### M6. Avisos y cuentas
+- Avisos dentro del portal (campana con conteo): pago reportado (a la administración), pago conciliado o rechazado, solicitud, confirmación, cancelación o inasistencia de citas, cambios de horario de una clase reservada y anuncios fijados. Cada aviso se guarda en la misma transacción que la operación que lo origina.
+- La administración da de alta atletas uno a uno o desde un CSV (`nombre;correo;telefono;plan;solvente_hasta`, hasta 500 filas y 1 MB). Cada atleta recibe un enlace para crear su contraseña, que vence a los 3 días y sirve una sola vez.
+- Recuperación de contraseña por correo, con límite de 5 intentos por IP cada 15 minutos. Sin correo configurado, la administración genera el enlace y lo comparte por otra vía.
+- Una clase del horario se puede editar. Con reservas futuras no cambia de día ni baja el cupo por debajo de la ocupación más alta, y los atletas con reserva reciben un aviso si cambia la hora, el lugar, el entrenador o la disciplina.
 
 ### M5. Tiempo del personal
 - El personal marca entrada y salida, con un solo turno abierto a la vez.
@@ -52,8 +62,8 @@ Spec-first, como plantea el TEG: primero se especifica y después se implementa.
 
 ## Fuera de alcance de la Fase 1
 - Evaluaciones y rendimiento por atleta (Fase 2, pedido por el cliente).
-- Notificaciones por correo o WhatsApp.
-- Conversión de moneda con la tasa BCV.
+- Avisos por WhatsApp.
+- Descarga automática de la tasa BCV (hoy la registra la administración).
 - Pasarela de pago en línea.
 
 ## Requisitos no funcionales

@@ -26,6 +26,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Discipline> Disciplines => Set<Discipline>();
     public DbSet<ClassSchedule> ClassSchedules => Set<ClassSchedule>();
     public DbSet<ClassBooking> ClassBookings => Set<ClassBooking>();
+    public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -54,13 +56,31 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<Payment>(e =>
         {
             e.Property(p => p.Amount).HasPrecision(14, 2);
+            e.Property(p => p.AmountUsd).HasPrecision(14, 2);
+            e.Property(p => p.RateVesPerUsd).HasPrecision(18, 4);
             e.HasIndex(p => new { p.Method, p.Reference });
             e.HasIndex(p => p.Status);
             e.HasOne(p => p.Athlete).WithMany().HasForeignKey(p => p.AthleteId).OnDelete(DeleteBehavior.Restrict);
         });
 
-        builder.Entity<MembershipPlan>().Property(p => p.MonthlyFee).HasPrecision(14, 2);
+        builder.Entity<MembershipPlan>(e =>
+        {
+            e.Property(p => p.MonthlyFee).HasPrecision(14, 2);
+            e.HasIndex(p => p.Key).IsUnique();
+        });
         builder.Entity<Expense>().Property(p => p.Amount).HasPrecision(14, 2);
+
+        builder.Entity<ExchangeRate>(e =>
+        {
+            e.HasIndex(r => r.Date).IsUnique();
+            e.Property(r => r.VesPerUsd).HasPrecision(18, 4);
+        });
+
+        builder.Entity<Notification>(e =>
+        {
+            e.HasIndex(n => new { n.UserId, n.ReadAt, n.CreatedAt });
+            e.HasOne<ApplicationUser>().WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+        });
         builder.Entity<ApplicationUser>().Property(p => p.HourlyRate).HasPrecision(10, 2);
 
         builder.Entity<TimeEntry>(e =>
@@ -89,6 +109,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         if (Database.IsSqlite())
         {
             builder.Entity<Payment>().Property(p => p.Amount).HasConversion<double>();
+            builder.Entity<Payment>().Property(p => p.AmountUsd).HasConversion<double?>();
+            builder.Entity<Payment>().Property(p => p.RateVesPerUsd).HasConversion<double?>();
+            builder.Entity<ExchangeRate>().Property(r => r.VesPerUsd).HasConversion<double>();
             builder.Entity<Expense>().Property(p => p.Amount).HasConversion<double>();
             builder.Entity<MembershipPlan>().Property(p => p.MonthlyFee).HasConversion<double>();
             builder.Entity<ApplicationUser>().Property(p => p.HourlyRate).HasConversion<double?>();

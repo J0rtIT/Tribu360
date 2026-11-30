@@ -1,5 +1,10 @@
 using Microsoft.Data.Sqlite;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Tribu360.Web.Data;
 using Tribu360.Web.Domain;
@@ -38,9 +43,9 @@ public sealed class TestHost : IDisposable
         return u;
     }
 
-    public MembershipPlan AddPlan(decimal fee = 40)
+    public MembershipPlan AddPlan(decimal fee = 40, Currency currency = Currency.USD, string? key = null)
     {
-        var p = new MembershipPlan { Name = "Plan " + fee, MonthlyFee = fee, Currency = Currency.USD };
+        var p = new MembershipPlan { Key = key ?? "plan-" + Guid.NewGuid().ToString("N")[..8], Name = "Plan " + fee, MonthlyFee = fee, Currency = currency };
         Db.MembershipPlans.Add(p);
         Db.SaveChanges();
         return p;
@@ -72,11 +77,45 @@ public sealed class TestHost : IDisposable
         return c;
     }
 
-    public FinanceService Finance() => new(Db, Clock);
-    public SchedulingService Scheduling() => new(Db, Clock, Options.Create(new SchedulingOptions()));
+    public ExchangeRate AddRate(DateOnly date, decimal vesPerUsd)
+    {
+        var r = new ExchangeRate { Date = date, VesPerUsd = vesPerUsd, Source = "BCV", RecordedById = "test", RecordedAt = Clock.Now };
+        Db.ExchangeRates.Add(r);
+        Db.SaveChanges();
+        return r;
+    }
+
+    public ExchangeRateService Rates(decimal tolerancePercent = 1m) =>
+        new(Db, Clock, Options.Create(new ExchangeRateOptions { TolerancePercent = tolerancePercent, MaxAgeDays = 3 }));
+    public NotificationService Notifications() => new(Db, Clock);
+    public FinanceService Finance() => new(Db, Clock, Rates(), Notifications());
+    public SchedulingService Scheduling() => new(Db, Clock, Options.Create(new SchedulingOptions()), Notifications());
     public TimeTrackingService Time() => new(Db, Clock);
     public ClassBookingService Classes(bool requireSolvency = true) =>
-        new(Db, Clock, Finance(), Options.Create(new BookingOptions { RequireSolvency = requireSolvency }));
+        new(Db, Clock, Finance(), Notifications(), Options.Create(new BookingOptions { RequireSolvency = requireSolvency }));
+
+    public List<Notification> NotificationsFor(string userId) =>
+        Db.Notifications.AsNoTracking().Where(n => n.UserId == userId).OrderBy(n => n.Id).ToList();
+
+    /// <summary>Contenedor con Identity sobre la misma base en memoria, para probar el alta de atletas.</summary>
+    public ServiceProvider IdentityServices(IEmailSender email)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDataProtection().UseEphemeralDataProtectionProvider();
+        services.AddDbContext<AppDbContext>(o => o.UseSqlite(_conn));
+        services.AddSingleton<IBusinessClock>(Clock);
+        services.AddIdentityCore<ApplicationUser>(o => { o.User.RequireUniqueEmail = true; o.Password.RequiredLength = 10; o.Password.RequireNonAlphanumeric = false; })
+            .AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddDefaultTokenProviders();
+        services.AddSingleton(email);
+        services.AddScoped<AthleteOnboardingService>();
+        var sp = services.BuildServiceProvider();
+        using var scope = sp.CreateScope();
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var role in Roles.All)
+            if (!roles.RoleExistsAsync(role).GetAwaiter().GetResult()) roles.CreateAsync(new IdentityRole(role)).GetAwaiter().GetResult();
+        return sp;
+    }
 
     public void Dispose()
     {

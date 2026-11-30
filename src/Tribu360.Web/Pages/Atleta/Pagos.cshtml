@@ -33,7 +33,12 @@
             }
         </section>
         <section class="card card--paper">
-            <h2 class="t-h3" style="margin-bottom:18px">Reportar un pago</h2>
+            <h2 class="t-h3" style="margin-bottom:6px">Reportar un pago</h2>
+            @if (Model.Account.Membership is { } plan)
+            {
+                <p class="t-small" style="margin-bottom:6px">Tu cuota de @plan.Plan.Name: <strong>@Display.Money(plan.Plan.MonthlyFee, plan.Plan.Currency)</strong>@(Display.VesEquivalent(plan.Plan.MonthlyFee, plan.Plan.Currency, Model.Rate) is { } ves ? $" ({ves})" : "").</p>
+            }
+            <p class="t-small" style="margin-bottom:18px">Si pagas en bolívares, se convierte con la tasa del día del pago.</p>
             <form method="post" class="form">
                 <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
                 <div class="form__row">

@@ -1,0 +1,35 @@
+@page
+@model Tribu360.Web.Pages.NotificacionesModel
+@{ ViewData["Title"] = "Avisos"; var unread = Model.Items.Count(n => n.ReadAt is null); }
+<partial name="_PageHead" model='new PageHeadModel("Tu cuenta", "Avisos", "Pagos, citas, clases y anuncios que te conciernen.")' />
+<div class="wrap page-body stack" style="--gap:22px">
+    <partial name="_Flash" model="Model" />
+    <div class="split">
+        <p class="t-small">@(unread == 0 ? "Estás al día." : unread == 1 ? "1 aviso sin leer." : $"{unread} avisos sin leer.")</p>
+        @if (unread > 0)
+        {
+            <form method="post" asp-page-handler="All"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Marcar todo como leído</span></button></form>
+        }
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">Aún no tienes avisos.</p>
+    }
+    else
+    {
+        <ul role="list" class="notice-list">
+            @foreach (var n in Model.Items)
+            {
+                <li class="notice @(n.ReadAt is null ? "notice--new" : "")">
+                    <form method="post" asp-page-handler="Open" asp-route-id="@n.Id">
+                        <button type="submit" class="notice__btn">
+                            <span class="notice__title">@n.Title</span>
+                            @if (n.Body is not null) { <span class="notice__body">@n.Body</span> }
+                            <span class="t-small">@Display.Day(n.CreatedAt) · @Display.Time(n.CreatedAt)@(n.ReadAt is null ? " · Nuevo" : "")</span>
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+</div>

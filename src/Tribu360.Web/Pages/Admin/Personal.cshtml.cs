@@ -18,7 +18,7 @@ public class PersonalModel(AppDbContext db, TimeTrackingService time, IBusinessC
     public async Task OnGetAsync(CancellationToken ct)
     {
         var today = clock.Today;
-        From ??= today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
+        From ??= today.StartOfWeek();
         To ??= From.Value.AddDays(6);
         if (To < From) To = From;
 

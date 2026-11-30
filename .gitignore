@@ -8,3 +8,13 @@ obj/
 *.user
 TestResults/
 appsettings.*.local.json
+
+# Secretos de producción (la contraseña la pone el cliente)
+src/Tribu360.Web/appsettings.Production.json
+src/Tribu360.Web/App_Data/
+graphify-out/cache/
+graphify-out/*.bak
+graphify-out/20*/
+graphify-out/.graphify_partition_cache.json
+graphify-out/.graphify_labels.pending.json
+graphify-out/.graphify_root
