@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Tribu360.Web.Data;
@@ -67,9 +68,13 @@ public class ClassBookingService(AppDbContext db, IBusinessClock clock, FinanceS
     }
 
     /// <summary>Aparta un cupo. Valida fecha, cierre, solvencia, duplicado, choque de horario y cupo.</summary>
-    public async Task<Result<ClassBooking>> BookAsync(string athleteId, int scheduleId, DateOnly date, CancellationToken ct = default)
+    public Task<Result<ClassBooking>> BookAsync(string athleteId, int scheduleId, DateOnly date, CancellationToken ct = default) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(() => BookCoreAsync(athleteId, scheduleId, date, ct));
+
+    private async Task<Result<ClassBooking>> BookCoreAsync(string athleteId, int scheduleId, DateOnly date, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        db.ChangeTracker.Clear();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var check = await ValidateNewBookingAsync(athleteId, scheduleId, date, ignoreBookingId: null, ct);
         if (!check.Succeeded) return Result<ClassBooking>.Fail(check.Error!);
 
@@ -95,9 +100,13 @@ public class ClassBookingService(AppDbContext db, IBusinessClock clock, FinanceS
     }
 
     /// <summary>Cambia una reserva a otra clase o fecha en una sola operación: si la nueva no se puede, la original se mantiene.</summary>
-    public async Task<Result<ClassBooking>> MoveAsync(int bookingId, string athleteId, int newScheduleId, DateOnly newDate, CancellationToken ct = default)
+    public Task<Result<ClassBooking>> MoveAsync(int bookingId, string athleteId, int newScheduleId, DateOnly newDate, CancellationToken ct = default) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(() => MoveCoreAsync(bookingId, athleteId, newScheduleId, newDate, ct));
+
+    private async Task<Result<ClassBooking>> MoveCoreAsync(int bookingId, string athleteId, int newScheduleId, DateOnly newDate, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        db.ChangeTracker.Clear();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var old = await db.ClassBookings.Include(x => x.ClassSchedule)
             .FirstOrDefaultAsync(x => x.Id == bookingId && x.AthleteId == athleteId, ct);
         if (old is null) return Result<ClassBooking>.Fail("No encontramos esa reserva.");

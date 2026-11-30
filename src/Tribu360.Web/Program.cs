@@ -7,8 +7,7 @@ using Tribu360.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=tribu360.db"));
+builder.Services.AddTribuDatabase(builder.Configuration, builder.Environment);
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(o =>

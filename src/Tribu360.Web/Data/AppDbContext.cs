@@ -4,8 +4,16 @@ using Tribu360.Web.Domain;
 
 namespace Tribu360.Web.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+/// <summary>
+/// Modelo común. Cada proveedor tiene su subclase con sus propias migraciones:
+/// <see cref="SqliteAppDbContext"/> (desarrollo) y <see cref="SqlServerAppDbContext"/> (producción).
+/// </summary>
+public class AppDbContext : IdentityDbContext<ApplicationUser>
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    protected AppDbContext(DbContextOptions options) : base(options) { }
+
     public DbSet<TrainerProfile> Trainers => Set<TrainerProfile>();
     public DbSet<AvailabilitySlot> AvailabilitySlots => Set<AvailabilitySlot>();
     public DbSet<Appointment> Appointments => Set<Appointment>();

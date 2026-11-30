@@ -5,7 +5,8 @@ Portal para el grupo de disciplinas funcionales **Tribu Máquinas 360**. Los atl
 Proyecto del Trabajo Especial de Grado (CUAM, TSU en Informática). Fase 1 según `docs/SPEC.md`.
 
 ## Tecnología
-- **.NET 10**: ASP.NET Core con Razor Pages, ASP.NET Core Identity con roles, EF Core 10 y SQLite.
+- **.NET 10**: ASP.NET Core con Razor Pages, ASP.NET Core Identity con roles y EF Core 10.
+- **Base de datos:** SQLite en desarrollo (Visual Studio) y SQL Server en producción, cada una con sus propias migraciones.
 - CSS propio sin frameworks (`wwwroot/css/site.css`), basado en el sistema de la plantilla de 8B y en la identidad de marca (`docs/DESIGN.md`).
 - Pruebas con xUnit sobre SQLite en memoria (`tests/Tribu360.Tests`).
 
@@ -30,10 +31,36 @@ Si no la configuras, la aplicación genera una aleatoria en el primer arranque y
 | Entrenador | `entrenador1@tribu360.demo`, `entrenador2@tribu360.demo` |
 | Atleta | `atleta@tribu360.demo` |
 
+## Base de datos por entorno
+
+| Entorno | Proveedor | Dónde se configura |
+|---|---|---|
+| Development (Visual Studio, `dotnet run`) | SQLite (`tribu360.db`) | `appsettings.Development.json` |
+| Producción | SQL Server | `appsettings.json` + variable `ConnectionStrings__Default` |
+
+- El proveedor se elige con `Database:Provider` (`Sqlite` o `SqlServer`). Si no está definido, Development usa SQLite y cualquier otro entorno usa SQL Server.
+- Cada proveedor tiene su contexto y sus migraciones: `SqliteAppDbContext` en `Data/Migrations/Sqlite` y `SqlServerAppDbContext` en `Data/Migrations/SqlServer`.
+- En Visual Studio hay un perfil **"https (SQL Server LocalDB)"** para probar contra SQL Server en tu máquina antes de publicar.
+- Las migraciones se aplican solas al arrancar. En producción también puedes generar un script y revisarlo antes:
+
+```bash
+dotnet ef migrations script -p src/Tribu360.Web --context SqlServerAppDbContext -i -o deploy.sql
+```
+
+### Cambios en el modelo
+Cuando cambies una entidad, crea la migración **en los dos proveedores**:
+
+```bash
+dotnet ef migrations add NombreDelCambio -p src/Tribu360.Web --context SqliteAppDbContext -o Data/Migrations/Sqlite
+dotnet ef migrations add NombreDelCambio -p src/Tribu360.Web --context SqlServerAppDbContext -o Data/Migrations/SqlServer
+```
+
+Una prueba falla si a alguno de los dos le falta una migración.
+
 ## Producción
-- No se crean datos de demostración.
-- El primer administrador se toma de `Seed:AdminEmail` y `Seed:AdminPassword`, definidos con variables de entorno o *user-secrets*, nunca en el repositorio.
-- Cadena de conexión: `ConnectionStrings:Default`.
+- Define `ConnectionStrings__Default` con la cadena de SQL Server, por ejemplo `Server=tcp:servidor;Database=Tribu360;User Id=...;Password=...;Encrypt=True`. Va en variables de entorno o en la configuración del hosting, nunca en el repositorio. Si falta, la aplicación no arranca y lo indica en el log.
+- SQL Server usa reintentos ante fallos transitorios. Las reservas corren en transacciones serializables para no vender más cupos de los que hay.
+- No se crean datos de demostración. El primer administrador se toma de `Seed:AdminEmail` y `Seed:AdminPassword`, definidos como variables de entorno (`Seed__AdminEmail`, `Seed__AdminPassword`).
 - Zona horaria del negocio: `Business:TimeZone` (por defecto `America/Caracas`).
 - Reglas de reserva: secciones `Booking` y `Scheduling` de `appsettings.json`.
 
@@ -43,7 +70,7 @@ Si no la configuras, la aplicación genera una aleatoria en el primer arranque y
 dotnet test
 ```
 
-Hay 17 pruebas que cubren cupos, solvencia, choques de horario, cambio atómico de reserva, ventanas de cancelación, conciliación de pagos, resumen mensual, marcaje de jornada y nómina estimada.
+Hay 20 pruebas que cubren la selección de proveedor y las migraciones de ambos, cupos, solvencia, choques de horario, cambio atómico de reserva, ventanas de cancelación, conciliación de pagos, resumen mensual, marcaje de jornada y nómina estimada.
 
 ## Estructura
 

@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Tribu360.Web.Data;
@@ -61,9 +62,13 @@ public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<S
     }
 
     /// <summary>Solicita una cita. Valida horario, cupo y que el atleta no tenga otra cita a la misma hora.</summary>
-    public async Task<Result<Appointment>> RequestAsync(string athleteId, int trainerId, DateTime start, string? notes, CancellationToken ct = default)
+    public Task<Result<Appointment>> RequestAsync(string athleteId, int trainerId, DateTime start, string? notes, CancellationToken ct = default) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(() => RequestCoreAsync(athleteId, trainerId, start, notes, ct));
+
+    private async Task<Result<Appointment>> RequestCoreAsync(string athleteId, int trainerId, DateTime start, string? notes, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        db.ChangeTracker.Clear();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
 
         var slots = await GetAvailableSlotsAsync(trainerId, DateOnly.FromDateTime(start), ct);
         var slot = slots.FirstOrDefault(s => s.Start == start);
