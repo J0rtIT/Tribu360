@@ -46,10 +46,20 @@ public static class DbSeeder
 
         var adminEmail = config["Seed:AdminEmail"] ?? (includeDemoData ? "admin@tribu360.demo" : null);
         var adminPassword = config["Seed:AdminPassword"] ?? demoPassword;
+        if (adminPassword?.Contains("__PON_AQUI", StringComparison.Ordinal) == true)
+        {
+            logger.LogWarning("Seed:AdminPassword aún tiene el marcador de la plantilla: no se crea el administrador hasta que pongas una contraseña real.");
+            adminPassword = null;
+        }
         if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
-            await EnsureUserAsync(users, adminEmail, adminPassword, "Administración Tribu", Roles.Admin, clock.Today, 6m, logger);
+            // La contraseña inicial la conoce quien desplegó: fuera de los datos demo, se exige cambiarla al primer ingreso.
+            await EnsureUserAsync(users, adminEmail, adminPassword, "Administración Tribu", Roles.Admin, clock.Today, 6m, logger,
+                mustChangePassword: demoPassword is null);
         else if (!await db.UserRoles.AnyAsync())
             logger.LogWarning("No hay administrador. Configura Seed:AdminEmail y Seed:AdminPassword (user-secrets o variables de entorno).");
+
+        var testData = config.GetSection(TestDataOptions.Section).Get<TestDataOptions>();
+        if (testData is { Enabled: true }) await TestDataSeeder.SeedAsync(sp, testData, logger);
 
         if (demoPassword is null) return;
 
@@ -134,14 +144,19 @@ public static class DbSeeder
         logger.LogInformation("Datos de demostración creados.");
     }
 
-    private static async Task<ApplicationUser> EnsureUserAsync(UserManager<ApplicationUser> users, string email, string password,
-        string fullName, string role, DateOnly joined, decimal? rate, ILogger logger)
+    internal static async Task<ApplicationUser> EnsureUserAsync(UserManager<ApplicationUser> users, string email, string? password,
+        string fullName, string role, DateOnly joined, decimal? rate, ILogger logger, bool mustChangePassword = false)
     {
         var user = await users.FindByEmailAsync(email);
         if (user is null)
         {
-            user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true, FullName = fullName, JoinedOn = joined, HourlyRate = rate };
-            var created = await users.CreateAsync(user, password);
+            user = new ApplicationUser
+            {
+                UserName = email, Email = email, EmailConfirmed = true, FullName = fullName, JoinedOn = joined, HourlyRate = rate,
+                MustChangePassword = mustChangePassword && password is not null
+            };
+            // Sin contraseña la cuenta solo se activa con la invitación que envía la administración.
+            var created = password is null ? await users.CreateAsync(user) : await users.CreateAsync(user, password);
             if (!created.Succeeded)
                 throw new InvalidOperationException($"No se pudo crear {email}: {string.Join("; ", created.Errors.Select(e => e.Description))}");
             logger.LogInformation("Usuario {Email} creado con rol {Role}", email, role);

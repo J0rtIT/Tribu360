@@ -144,6 +144,15 @@
   .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .table .actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
+  .mfa-setup { display: grid; gap: 28px; grid-template-columns: minmax(200px, 300px) 1fr; align-items: start; }
+  .mfa-setup__qr { padding: 14px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-2); }
+  .mfa-setup__qr svg { display: block; width: 100%; height: auto; }
+  .mfa-key { display: inline-block; padding: 10px 14px; border-radius: var(--radius-3); background: var(--paper); font-size: 17px; letter-spacing: .06em; word-spacing: .2em; overflow-wrap: normal; }
+  .mfa-badge { width: min(60%, 260px); height: auto; position: relative; }
+  .input--code { font-family: ui-monospace, Consolas, monospace; font-size: 22px; letter-spacing: .3em; }
+  .codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0; list-style: none; }
+  .codes code { display: block; padding: 10px 12px; border-radius: var(--radius-3); background: var(--white); border: 1px solid var(--line); font-size: 15px; text-align: center; }
+  @media (max-width: 720px) { .mfa-setup { grid-template-columns: 1fr; } }
   .notice-list { display: grid; gap: 10px; }
   .notice__btn { display: grid; gap: 4px; width: 100%; padding: 16px 18px; text-align: left; font: inherit; color: inherit; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-2); cursor: pointer; }
   .notice__btn:hover { border-color: var(--koi); }
@@ -222,9 +231,8 @@
   /* Portada */
   .hero { position: relative; overflow: hidden; background: var(--ink); color: var(--white); padding-block: clamp(56px, 8vw, 104px) clamp(48px, 7vw, 88px); isolation: isolate; }
   .hero__glow { position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); opacity: .55; pointer-events: none; }
-  .hero__glow--1 { width: 46vw; height: 46vw; right: -10vw; top: -14vw; background: radial-gradient(circle, var(--koi), transparent 65%); animation: drift 18s ease-in-out infinite alternate; }
-  .hero__glow--2 { width: 34vw; height: 34vw; left: -12vw; bottom: -16vw; background: radial-gradient(circle, var(--flame), transparent 65%); animation: drift 22s ease-in-out infinite alternate-reverse; }
-  @keyframes drift { to { transform: translate3d(-6vw, 4vw, 0) scale(1.08); } }
+  .hero__glow--1 { width: 46vw; height: 46vw; right: -10vw; top: -14vw; background: radial-gradient(circle, var(--koi), transparent 65%); }
+  .hero__glow--2 { width: 34vw; height: 34vw; left: -12vw; bottom: -16vw; background: radial-gradient(circle, var(--flame), transparent 65%); }
   .hero__grid { display: grid; gap: clamp(28px, 4vw, 56px); grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
   .hero__title { max-width: 13ch; }
   .hero__title em { font-style: normal; color: var(--koi); }
@@ -313,13 +321,72 @@
   .status-page .t-display { color: var(--koi); }
 }
 
-/* Movimiento: entradas ligadas al scroll solo si el navegador las soporta y no hay movimiento reducido */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
-    @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-  }
+/* ===== Movimiento =====
+   Adaptado del kit de la plantilla smart-home de 8B (MIT): mismas curvas, tiempos y efectos.
+   - Sin data-live (navegador sin animaciones por scroll o movimiento reducido) todo se ve completo y quieto.
+   - La barra que se oculta y los rellenos de botones siguen funcionando siempre, como en la plantilla. */
+:root {
+  --ease-op: cubic-bezier(.2, .7, .1, 1);
+  --ease-power2-inout: linear(0, 0.0001, 0.0005, 0.0017, 0.004, 0.0078, 0.0135, 0.0214, 0.032, 0.0456, 0.0625, 0.0832, 0.108, 0.1373, 0.1715, 0.2109, 0.256, 0.3071, 0.3645, 0.4287, 0.5, 0.5713, 0.6355, 0.6929, 0.744, 0.7891, 0.8285, 0.8627, 0.892, 0.9168, 0.9375, 0.9544, 0.968, 0.9786, 0.9865, 0.9922, 0.996, 0.9983, 0.9995, 0.9999, 1);
+  --ease-expo-out: linear(0, 0.1591, 0.2929, 0.4054, 0.5, 0.5796, 0.6464, 0.7027, 0.75, 0.7898, 0.8232, 0.8513, 0.875, 0.8949, 0.9116, 0.9257, 0.9375, 0.9474, 0.9558, 0.9628, 0.9688, 0.9737, 0.9779, 0.9814, 0.9844, 0.9869, 0.989, 0.9907, 0.9922, 0.9934, 0.9945, 0.9954, 0.9961, 0.9967, 0.9972, 0.9977, 0.998, 0.9984, 0.9986, 0.9988, 1);
 }
+
+/* Barra: sale al bajar y vuelve al subir (motion.js pone data-hidden). */
+.nav { transition: transform .5s cubic-bezier(.6, 0, .2, 1); }
+.nav[data-hidden] { transform: translateY(-101%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Portada: brillos que derivan (op-drift) y entrada escalonada (op-rise, op-slide, op-up). */
+  .hero__glow { animation: op-drift 9s ease-in-out infinite alternate; }
+  .hero__glow--2 { animation-duration: 11s; animation-direction: alternate-reverse; }
+  .hero__glow[data-off] { animation-play-state: paused; }
+  .hero .t-eyebrow, .hero__title { animation: op-rise .95s var(--ease-op) backwards; }
+  .hero__logo { animation: op-slide .8s .15s var(--ease-op) backwards; }
+  .hero .t-lead, .hero__cta { animation: op-up .8s .2s var(--ease-op) backwards; }
+  .hero__chips { animation: op-up .8s .32s var(--ease-op) backwards; }
+  /* Encabezado de las páginas internas: misma entrada que la portada. */
+  .page-head .t-eyebrow, .page-head .t-h1 { animation: op-rise .95s var(--ease-op) backwards; }
+  .page-head .t-lead { animation: op-up .8s .2s var(--ease-op) backwards; }
+  .page-head .tabs { animation: op-up .8s .32s var(--ease-op) backwards; }
+}
+@keyframes op-drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-16%, 12%) scale(1.14); } }
+@keyframes op-rise { from { transform: translateY(22%); } }
+@keyframes op-slide { from { transform: translateX(36px); } }
+@keyframes op-up { from { transform: translateY(28px); } }
+
+/* rise: el título sube desde una máscara al cruzar el 88 % de la pantalla. */
+[data-live] [data-motion~="rise"] { animation: motion-rise .9s var(--ease-expo-out) backwards paused; }
+[data-live] [data-motion~="rise"].is-in { animation-play-state: running; }
+@keyframes motion-rise { 0% { translate: 0 55%; clip-path: inset(0% 0% 100% 0%); } 100% { translate: 0 0; clip-path: inset(0% 0% -20% 0%); } }
+
+/* glow: cada palabra pasa de 20 % a 100 % de opacidad según avanza el scroll. */
+[data-live] [data-motion~="glow"] { view-timeline: --motion-glow block; view-timeline-inset: 0; }
+[data-live] [data-motion~="glow"] .w { --at: calc(.8 * var(--i) / max(1, var(--n) - 1)); animation: motion-glow linear both; animation-timeline: --motion-glow; animation-range: cover calc(15vh + (50% - 21vh) * var(--at)) cover calc(15vh + (50% - 21vh) * (var(--at) + .2)); }
+@keyframes motion-glow { 0% { opacity: .2; } 100% { opacity: 1; } }
+
+/* Grupos escalonados: cada elemento sube 70 ms después del anterior. */
+[data-live] [data-items].is-in > * { animation: op-up .8s var(--ease-op) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+[data-live] [data-items]:not(.is-in) > * { opacity: 0; }
+
+/* clear: la imagen se descubre de izquierda a derecha (systems-photo). */
+[data-live] [data-motion~="clear"] { animation: systems-photo 1s var(--ease-power2-inout) both paused; }
+[data-live] [data-motion~="clear"].is-in { animation-play-state: running; }
+@keyframes systems-photo { 0% { clip-path: inset(0% 82% 0% 0% round 10px); } 99.998% { clip-path: inset(0% 0% 0% 0% round 10px); } 100% { clip-path: none; } }
+
+/* Pasos en escalera (process-step): cada paso llega desde abajo y a la izquierda según el scroll. */
+[data-live] .steps > .step { view-timeline: --process-cell block; view-timeline-inset: 0; }
+[data-live] .steps > .step + .step { --process-x: -24px; --process-y: 48px; animation: process-step linear both; animation-timeline: --process-cell; animation-range: cover 4vh cover 50vh; animation-timing-function: cubic-bezier(0.3333, 1, 0.6667, 1); }
+@keyframes process-step { 0% { translate: var(--process-x, 0px) var(--process-y, 0px); } 100% { translate: 0px 0px; } }
+
+/* fill: barras que se llenan al entrar (care-fill), escalonadas. */
+[data-live] [data-motion~="fill"] .bar > i { transform-origin: left; animation: care-fill .9s var(--ease-expo-out) both paused; animation-delay: calc(var(--i, 0) * 80ms); }
+[data-live] [data-motion~="fill"].is-in .bar > i { animation-play-state: running; }
+@keyframes care-fill { 0% { scale: 0 1; } 100% { scale: 1 1; } }
+
+/* Respaldo de las entradas por scroll de la versión anterior (.reveal), con la curva de la plantilla. */
+[data-live] .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+@keyframes reveal-up { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

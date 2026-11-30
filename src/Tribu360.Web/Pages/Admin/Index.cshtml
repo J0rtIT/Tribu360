@@ -31,13 +31,13 @@
             <a class="btn btn--ghost btn--sm" asp-route-year="@next.Year" asp-route-month="@next.Month"><span class="btn__label">Mes siguiente →</span></a>
         </div>
     </div>
-    <div class="kpis">
+    <div class="kpis" data-items=":scope > .kpi">
         <div class="kpi kpi--dark"><p class="kpi__label">Resultado neto consolidado</p><p class="kpi__value">@Display.Money(total.Net, Currency.USD)</p><p class="kpi__hint">Bolívares llevados a dólares con la tasa de cada fecha</p></div>
         <div class="kpi kpi--accent"><p class="kpi__label">Ingresos</p><p class="kpi__value">@Display.Money(total.Income, Currency.USD)</p><p class="kpi__hint">@Display.Money(usd.Income, Currency.USD) + @Display.Money(ves.Income, Currency.VES) cobrados</p></div>
         <div class="kpi"><p class="kpi__label">Gastos</p><p class="kpi__value">@Display.Money(total.Expenses, Currency.USD)</p><p class="kpi__hint">@Display.Money(usd.Expenses, Currency.USD) + @Display.Money(ves.Expenses, Currency.VES) pagados</p></div>
         <div class="kpi"><p class="kpi__label">Nómina estimada</p><p class="kpi__value">@Display.Money(Model.Summary.EstimatedPayroll, Currency.USD)</p><p class="kpi__hint">@Model.Summary.ApprovedStaffHours.ToString("0.#", Display.Es) h aprobadas</p></div>
     </div>
-    <div class="kpis">
+    <div class="kpis" data-items=":scope > .kpi">
         <div class="kpi"><p class="kpi__label">Atletas activos</p><p class="kpi__value">@Model.ActiveAthletes</p><p class="kpi__hint">@Model.SolventAthletes solventes hoy</p></div>
         <div class="kpi"><p class="kpi__label">Pagos por conciliar</p><p class="kpi__value">@Model.Summary.PendingPayments</p><p class="kpi__hint"><a class="link" asp-page="/Admin/Pagos">Revisar pagos</a></p></div>
         <div class="kpi"><p class="kpi__label">Cupos en clases esta semana</p><p class="kpi__value">@Model.WeekClassBookings</p><p class="kpi__hint">@Model.WeekAppointments citas personales · <a class="link" asp-page="/Admin/Clases">Ver clases</a></p></div>
@@ -74,7 +74,7 @@
             }
             else
             {
-                <ul role="list" class="meter-list">
+                <ul role="list" class="meter-list" data-motion="fill" data-items=":scope > li">
                     @foreach (var (cat, amount) in Model.Summary.ExpensesByCategoryUsd.OrderByDescending(x => x.Value))
                     {
                         var pct = maxCat == 0 ? 0 : (int)Math.Round(amount / maxCat * 100);

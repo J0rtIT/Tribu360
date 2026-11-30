@@ -16,6 +16,11 @@ public record PageHeadModel(string Eyebrow, string Title, string? Lead = null)
         ("Agenda", "/Entrenador/Index"), ("Mis clases", "/Entrenador/Clases"), ("Disponibilidad", "/Entrenador/Disponibilidad"), ("Jornada", "/Personal/Jornada")
     ];
 
+    public static readonly List<(string, string)> AccountTabs =
+    [
+        ("Avisos", "/Notificaciones"), ("Seguridad", "/Cuenta/Seguridad"), ("Cambiar contraseña", "/Cuenta/CambiarClave")
+    ];
+
     public static readonly List<(string, string)> AthleteTabs =
     [
         ("Mi panel", "/Atleta/Index"), ("Clases", "/Atleta/Clases"), ("Cita personal", "/Atleta/Agendar"), ("Mis citas", "/Atleta/Citas"), ("Pagos", "/Atleta/Pagos")

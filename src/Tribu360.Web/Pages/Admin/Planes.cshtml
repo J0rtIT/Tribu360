@@ -8,7 +8,7 @@
         Para cambiar un precio, edita <strong>Plans:Items</strong> en appsettings.json del servidor y guarda: la app aplica el cambio sin reiniciar.
         La <strong>Key</strong> de cada plan no debe cambiar, porque une el plan con las membresías de los atletas. Un plan que se quita del archivo queda inactivo y conserva su historial.
     </div>
-    <div class="grid" style="--min:280px">
+    <div class="grid" style="--min:280px" data-items=":scope > .card">
         @foreach (var r in Model.Items)
         {
             <article class="card @(r.Plan.IsActive ? "" : "card--paper")">

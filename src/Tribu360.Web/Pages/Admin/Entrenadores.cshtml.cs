@@ -10,7 +10,7 @@ using Tribu360.Web.Services;
 namespace Tribu360.Web.Pages.Admin;
 
 /// <summary>Alta del personal: entrenadores y administradores, con su tarifa por hora.</summary>
-public class EntrenadoresModel(AppDbContext db, UserManager<ApplicationUser> users, IBusinessClock clock) : AppPageModel
+public class EntrenadoresModel(AppDbContext db, UserManager<ApplicationUser> users, IBusinessClock clock, MfaService mfa) : AppPageModel
 {
     public class InputModel
     {
@@ -64,6 +64,16 @@ public class EntrenadoresModel(AppDbContext db, UserManager<ApplicationUser> use
         u.HourlyRate = rate;
         await db.SaveChangesAsync(ct);
         Flash("Tarifa actualizada.");
+        return RedirectToPage();
+    }
+
+    /// <summary>Quita la verificación en dos pasos a una persona del personal (nunca a uno mismo).</summary>
+    public async Task<IActionResult> OnPostMfaAsync(string userId)
+    {
+        var u = await users.FindByIdAsync(userId);
+        if (u is null || !(await users.IsInRoleAsync(u, Roles.Trainer) || await users.IsInRoleAsync(u, Roles.Admin))) return NotFound();
+        var r = await mfa.ResetByAdminAsync(UserId, u);
+        Flash(r.Succeeded ? $"Quitamos la verificación en dos pasos de {u.FullName}." : r.Error!, r.Succeeded);
         return RedirectToPage();
     }
 

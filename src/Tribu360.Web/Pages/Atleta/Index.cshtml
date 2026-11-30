@@ -12,7 +12,7 @@
     {
         <div class="alert" role="status"><strong>@pin.Title.</strong> @pin.Summary <a class="link" asp-page="/Comunidad">Ver comunidad</a></div>
     }
-    <div class="kpis">
+    <div class="kpis" data-items=":scope > .kpi">
         <div class="kpi kpi--dark">
             <p class="kpi__label">Solvencia</p>
             <p class="kpi__value">@(a.Membership is null ? "Sin plan" : a.IsSolvent ? "Al día" : "Vencida")</p>

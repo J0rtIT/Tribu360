@@ -1,0 +1,44 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.VerificarModel
+@{ ViewData["Title"] = "Verificación en dos pasos"; }
+<section class="auth">
+    <div class="auth__art">
+        <span class="hero__glow hero__glow--1" aria-hidden="true"></span>
+        <img src="~/img/brand/evolution360-badge.png" alt="Sello Evolution 360" width="260" height="260" class="mfa-badge" />
+    </div>
+    <div class="auth__panel">
+        <div class="auth__box">
+            <div class="stack" style="--gap:8px">
+                <p class="t-eyebrow t-eyebrow--koi">Verificación en dos pasos</p>
+                <h1 class="t-h1">@(Model.Recovery ? "Código de recuperación" : "Código de tu app")</h1>
+            </div>
+            <p>@(Model.Recovery ? "Escribe uno de los códigos de recuperación que guardaste al activar la verificación. Cada código sirve una sola vez." : "Abre tu app de autenticación y escribe el código de 6 dígitos de Tribu Máquinas 360.")</p>
+            <form method="post" class="form">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <input type="hidden" asp-for="Remember" />
+                <input type="hidden" asp-for="Recovery" />
+                <div class="field">
+                    <label asp-for="Input.Code"></label>
+                    <input asp-for="Input.Code" class="input input--code" autocomplete="one-time-code" inputmode="@(Model.Recovery ? "text" : "numeric")" autofocus />
+                    <span asp-validation-for="Input.Code" class="field-validation-error"></span>
+                </div>
+                @if (!Model.Recovery)
+                {
+                    <label class="check"><input asp-for="Input.RememberMachine" /> @Html.DisplayNameFor(m => m.Input.RememberMachine)</label>
+                }
+                <button class="btn btn--block" type="submit"><span class="btn__label">Verificar</span><partial name="_Arrow" /></button>
+            </form>
+            <p class="t-small">
+                @if (Model.Recovery)
+                {
+                    <a class="link" asp-route-returnUrl="@Model.ReturnUrl" asp-route-remember="@Model.Remember">Usar el código de la app</a>
+                }
+                else
+                {
+                    <a class="link" asp-route-returnUrl="@Model.ReturnUrl" asp-route-remember="@Model.Remember" asp-route-recovery="true">¿Perdiste el teléfono? Usa un código de recuperación</a>
+                }
+            </p>
+        </div>
+    </div>
+</section>
