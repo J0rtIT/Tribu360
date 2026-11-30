@@ -1,7 +1,7 @@
 @page
 @model Tribu360.Web.Pages.Cuenta.CambiarClaveModel
 @{ ViewData["Title"] = "Cambiar contraseña"; }
-<partial name="_PageHead" model='new PageHeadModel("Tu cuenta", "Cambiar contraseña") { Tabs = Model.Required ? [] : [("Avisos", "/Notificaciones"), ("Cambiar contraseña", "/Cuenta/CambiarClave")] }' />
+<partial name="_PageHead" model='new PageHeadModel("Tu cuenta", "Cambiar contraseña") { Tabs = Model.Required ? [] : PageHeadModel.AccountTabs }' />
 <div class="wrap page-body" style="max-width:560px">
     @if (Model.Done)
     {

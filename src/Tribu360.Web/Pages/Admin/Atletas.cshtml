@@ -52,6 +52,12 @@
                                                 title="@(Model.EmailEnabled ? "Genera una contraseña temporal y la envía a su correo" : "Requiere configurar el correo SMTP")"><span class="btn__label">Restablecer contraseña</span></button>
                                     </form>
                                 }
+                                @if (r.User.TwoFactorEnabled)
+                                {
+                                    <form method="post" asp-page-handler="Mfa" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="¿Quitar la verificación en dos pasos de @r.User.FullName? Úsalo solo si perdió el teléfono y sus códigos.">
+                                        <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Quitar MFA</span></button>
+                                    </form>
+                                }
                                 <form method="post" asp-page-handler="Toggle" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="@(r.User.IsActive ? "¿Desactivar a este atleta?" : "¿Reactivar a este atleta?")">
                                     <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(r.User.IsActive ? "Desactivar" : "Reactivar")</span></button>
                                 </form>

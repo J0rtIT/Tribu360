@@ -81,7 +81,17 @@ Una prueba falla si a alguno de los dos le falta una migración.
 dotnet test
 ```
 
-Hay 39 pruebas. Cubren la selección de proveedor y las migraciones de ambos, cupos, solvencia, choques de horario, cambio atómico de reserva, ventanas de cancelación, conciliación de pagos en dólares y bolívares, tasa de cambio, resumen consolidado, planes desde configuración, avisos, alta e importación de atletas, enlaces de contraseña, restablecimiento por la administración, límite de intentos, conciliación concurrente, correo en carpeta de recogida, edición del horario, marcaje de jornada y nómina estimada.
+Hay 45 pruebas. Cubren la selección de proveedor y las migraciones de ambos, cupos, solvencia, choques de horario, cambio atómico de reserva, ventanas de cancelación, conciliación de pagos en dólares y bolívares, tasa de cambio, resumen consolidado, planes desde configuración, avisos, alta e importación de atletas, enlaces de contraseña, restablecimiento por la administración, límite de intentos, conciliación concurrente, matriz de autorización de todas las páginas, acceso entre roles, usuarios de prueba, MFA de punta a punta, script del estado inicial, correo en carpeta de recogida, edición del horario, marcaje de jornada y nómina estimada.
+
+## Usuarios de prueba
+Con `Seed:TestData:Enabled = true` la app crea 20 personas al arrancar: 2 de administración, 4 entrenadores y 14 atletas con planes y solvencias variadas. Usan correos `@tribu360.test`, un dominio reservado al que no se puede enviar correo. Solo tienen contraseña `admin.prueba`, `entrenador.prueba` y `atleta.prueba`; sus contraseñas van en `Seed:TestData:Passwords` (Administrador, Entrenador, Atleta) en `appsettings.Production.json` o user-secrets, nunca en el repositorio. El resto entra con la invitación que la administración reenvía desde Atletas. Correr de nuevo no duplica ni cambia contraseñas.
+
+## Volver al estado inicial
+`docs/scripts/estado-inicial.sql` (SQL Server) borra toda la información y conserva la estructura, los roles y el historial de migraciones. Por seguridad no hace nada hasta cambiar `@Confirmar` a `N'BORRAR TODO'`. Al reiniciar la app, se crean los planes y un único administrador desde `Seed:AdminEmail` y `Seed:AdminPassword`, al que se le exige cambiar la contraseña al primer ingreso. Las instrucciones están en el encabezado del script.
+
+## Seguridad
+- Cada página tiene su regla de acceso. Una prueba recorre todas las páginas y falla si alguna nueva no está clasificada.
+- Verificación en dos pasos en Tu cuenta → Seguridad. Con `Security:RequireMfaForAdmins = true`, la administración debe activarla para entrar.
 
 ## Grafo del código (graphify)
 `graphify-out/` contiene el grafo del repositorio (`graph.html` para verlo). Para que se regenere solo en cada commit, corre una vez en tu clon `graphify hook install` (los hooks de Git no viajan con el repositorio). Para regenerarlo a mano: `graphify update .`.

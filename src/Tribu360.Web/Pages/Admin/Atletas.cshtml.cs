@@ -8,7 +8,7 @@ using Tribu360.Web.Services;
 
 namespace Tribu360.Web.Pages.Admin;
 
-public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<ApplicationUser> users, AthleteOnboardingService onboarding, IEmailSender email) : AppPageModel
+public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<ApplicationUser> users, AthleteOnboardingService onboarding, IEmailSender email, MfaService mfa) : AppPageModel
 {
     public bool EmailEnabled => email.IsConfigured;
     public (string Name, AccessLink Access, int Days)? Delivered { get; private set; }
@@ -50,6 +50,16 @@ public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<App
         var login = Url.Page("/Cuenta/Ingresar", pageHandler: null, values: null, protocol: Request.Scheme)!;
         var r = await onboarding.ResetPasswordByAdminAsync(u.Id, login, ct);
         Flash(r.Succeeded ? $"Enviamos a {u.FullName} ({u.Email}) una contraseña temporal. Deberá cambiarla al ingresar." : r.Error!, r.Succeeded);
+        return RedirectToPage(new { Q });
+    }
+
+    /// <summary>Quita la verificación en dos pasos a un atleta que perdió el teléfono y los códigos.</summary>
+    public async Task<IActionResult> OnPostMfaAsync(string userId)
+    {
+        var u = await users.FindByIdAsync(userId);
+        if (u is null || !await users.IsInRoleAsync(u, Roles.Athlete)) return NotFound();
+        var r = await mfa.ResetByAdminAsync(UserId, u);
+        Flash(r.Succeeded ? $"Quitamos la verificación en dos pasos de {u.FullName}." : r.Error!, r.Succeeded);
         return RedirectToPage(new { Q });
     }
 
@@ -97,10 +107,12 @@ public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<App
 
     public async Task<IActionResult> OnPostToggleAsync(string userId, CancellationToken ct)
     {
-        var u = await db.Users.FirstOrDefaultAsync(x => x.Id == userId, ct);
-        if (u is null) return NotFound();
+        var u = await users.FindByIdAsync(userId);
+        if (u is null || !await users.IsInRoleAsync(u, Roles.Athlete)) return NotFound();
         u.IsActive = !u.IsActive;
-        await db.SaveChangesAsync(ct);
+        await users.UpdateAsync(u);
+        // Cambiar el sello invalida las sesiones abiertas: un atleta desactivado sale en menos de 5 minutos.
+        if (!u.IsActive) await users.UpdateSecurityStampAsync(u);
         Flash(u.IsActive ? "Atleta reactivado." : "Atleta desactivado. Ya no podrá ingresar.");
         return RedirectToPage(new { Q });
     }

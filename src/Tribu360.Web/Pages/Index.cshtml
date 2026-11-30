@@ -29,27 +29,27 @@
         <div class="split">
             <div class="stack" style="--gap:10px">
                 <p class="t-eyebrow">Qué resuelve</p>
-                <h2 class="t-h2">Todo lo de la tribu, en un solo portal</h2>
+                <h2 class="t-h2" data-motion="rise" data-enter="90%">Todo lo de la tribu, en un solo portal</h2>
             </div>
             <p class="t-lead">Menos papel y menos chats. Cada rol ve lo que necesita.</p>
         </div>
-        <div class="grid" style="--min:240px">
-            <article class="feature reveal">
+        <div class="grid" style="--min:240px" data-items=":scope > .feature">
+            <article class="feature">
                 <span class="feature__icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
                 <h3 class="t-h3">Clases con cupo</h3>
                 <p class="t-small">Horario semanal por disciplina. Apartas, cancelas o cambias tu cupo en línea; también puedes pedir una cita personal con un entrenador.</p>
             </article>
-            <article class="feature reveal">
+            <article class="feature">
                 <span class="feature__icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/></svg></span>
                 <h3 class="t-h3">Pagos y solvencia</h3>
                 <p class="t-small">Reporta tu pago móvil, transferencia o Zelle. La administración lo concilia y tu solvencia se actualiza.</p>
             </article>
-            <article class="feature reveal">
+            <article class="feature">
                 <span class="feature__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
                 <h3 class="t-h3">Comunidad</h3>
                 <p class="t-small">Noticias, anuncios fijados, eventos y cumpleaños del mes para que nadie se quede fuera.</p>
             </article>
-            <article class="feature reveal">
+            <article class="feature">
                 <span class="feature__icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
                 <h3 class="t-h3">Finanzas y tiempo</h3>
                 <p class="t-small">Ingresos conciliados, gastos, resultado neto en dólares y bolívares, y las horas del personal con su costo.</p>
@@ -62,12 +62,12 @@
     <div class="wrap stack" style="--gap:36px">
         <div class="stack" style="--gap:10px">
             <p class="t-eyebrow">Cómo funciona</p>
-            <h2 class="t-h2">De la reserva a la clase en tres pasos</h2>
+            <h2 class="t-h2" data-motion="glow" data-split="words">De la reserva a la clase en tres pasos</h2>
         </div>
         <div class="steps">
-            <div class="step reveal"><h3 class="t-h3">Revisa el horario</h3><p class="t-small">Ves cada clase con sus cupos libres.</p></div>
-            <div class="step reveal"><h3 class="t-h3">Aparta tu cupo</h3><p class="t-small">El sistema confirma tu solvencia y evita choques de horario.</p></div>
-            <div class="step reveal"><h3 class="t-h3">Cambia si lo necesitas</h3><p class="t-small">Hasta dos horas antes mueves tu reserva a otra clase.</p></div>
+            <div class="step"><h3 class="t-h3">Revisa el horario</h3><p class="t-small">Ves cada clase con sus cupos libres.</p></div>
+            <div class="step"><h3 class="t-h3">Aparta tu cupo</h3><p class="t-small">El sistema confirma tu solvencia y evita choques de horario.</p></div>
+            <div class="step"><h3 class="t-h3">Cambia si lo necesitas</h3><p class="t-small">Hasta dos horas antes mueves tu reserva a otra clase.</p></div>
         </div>
     </div>
 </section>
@@ -78,12 +78,12 @@
         <div class="wrap stack" style="--gap:36px">
             <div class="stack" style="--gap:10px">
                 <p class="t-eyebrow">Planes</p>
-                <h2 class="t-h2">Mensualidades</h2>
+                <h2 class="t-h2" data-motion="rise" data-enter="90%">Mensualidades</h2>
             </div>
-            <div class="grid" style="--min:240px">
+            <div class="grid" style="--min:240px" data-items=":scope > .card">
                 @foreach (var p in Model.Plans)
                 {
-                    <article class="card reveal stack" style="--gap:12px">
+                    <article class="card stack" style="--gap:12px">
                         <h3 class="t-h3">@p.Name</h3>
                         <p class="t-num" style="font-size:44px;font-weight:600;line-height:1">@Display.Money(p.MonthlyFee, p.Currency)<span class="t-small"> / mes</span></p>
                         @if (Display.VesEquivalent(p.MonthlyFee, p.Currency, Model.Rate) is { } ves) { <p class="t-small">@ves</p> }
@@ -100,7 +100,7 @@
         <div class="split">
             <div class="stack" style="--gap:10px">
                 <p class="t-eyebrow">La tribu</p>
-                <h2 class="t-h2">Eventos, noticias y logros</h2>
+                <h2 class="t-h2" data-motion="rise" data-enter="90%">Eventos, noticias y logros</h2>
             </div>
             <a class="link" asp-page="/Eventos">Ver todo</a>
         </div>

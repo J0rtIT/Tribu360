@@ -50,8 +50,19 @@ Estados: verde `--ok` `#1D7A46`, ámbar `--warn` `#9A6400` y rojo `--bad` `#B832
 
 ## Movimiento
 
-- Las entradas `.reveal` usan `animation-timeline: view()`. Solo se activan si el navegador las soporta y la persona no pidió movimiento reducido.
-- Los brillos de la portada derivan lentamente, en ciclos de 18 a 22 s.
+Kit adaptado de la plantilla smart-home de 8B (MIT), con las mismas curvas y tiempos. Archivos: `wwwroot/js/motion-gate.js` (en `<head>`), `wwwroot/js/motion.js` y la sección «Movimiento» de `site.css`.
+
+- **Puerta:** `motion-gate.js` marca `<html data-live>` solo si el navegador soporta animaciones por scroll y la persona no pidió movimiento reducido. Sin la marca, todo se ve completo y quieto.
+- **Portada y encabezados:** entrada escalonada `op-rise` (.95 s), `op-slide` (.8 s, +.15 s) y `op-up` (.8 s, +.2 s y +.32 s) con `cubic-bezier(.2, .7, .1, 1)`. Los brillos derivan con `op-drift` en 9 y 11 s y se pausan fuera de pantalla.
+- **Atributos:**
+  - `data-motion="rise"`: el título sube desde una máscara (`expo-out`, .9 s) al cruzar el 88 % de la pantalla, o el punto que indique `data-enter`.
+  - `data-motion="glow"` + `data-split="words"`: cada palabra pasa de 20 % a 100 % de opacidad con el scroll.
+  - `data-motion="clear"`: la imagen se descubre de izquierda a derecha.
+  - `data-motion="fill"`: las barras se llenan, escalonadas.
+  - `data-items="selector"`: numera a los hijos con `--i/--n` y entran 70 ms uno tras otro.
+- **Escenas:** los pasos de la portada llegan en escalera con `process-step`, ligado al scroll.
+- **Siempre activos:** la barra se oculta al bajar y vuelve al subir (`.5s cubic-bezier(.6,0,.2,1)`), y los botones y enlaces conservan su relleno al pasar el puntero.
+- **Rueda suave:** solo con mouse y con el kit activo. No interfiere con áreas que tienen scroll propio.
 - Con `prefers-reduced-motion: reduce` todo el contenido se ve completo y sin animación.
 
 ## Accesibilidad

@@ -1,0 +1,78 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.SeguridadModel
+@{ ViewData["Title"] = "Seguridad"; }
+<partial name="_PageHead" model='new PageHeadModel("Tu cuenta", "Verificación en dos pasos", "Además de la contraseña, al ingresar se pide un código de 6 dígitos de una app en tu teléfono.") { Tabs = Model.Required ? [] : PageHeadModel.AccountTabs }' />
+<div class="wrap page-body stack" style="--gap:24px;max-width:820px">
+    <partial name="_Flash" model="Model" />
+    @if (Model.Required)
+    {
+        <div class="alert" role="status">La administración del portal exige la verificación en dos pasos. Actívala para continuar.</div>
+    }
+
+    @if (Model.RecoveryCodes is { } codes)
+    {
+        <section class="card card--paper stack" style="--gap:14px">
+            <h2 class="t-h3">Guarda tus códigos de recuperación</h2>
+            <p>Si pierdes el teléfono, cada código te deja entrar una vez. Guárdalos en un lugar seguro: no se vuelven a mostrar.</p>
+            <ol class="codes">@foreach (var c in codes) { <li><code>@c</code></li> }</ol>
+            <p><a class="btn" asp-page="/Cuenta/Seguridad"><span class="btn__label">Ya los guardé</span><partial name="_Arrow" /></a></p>
+        </section>
+    }
+    else if (Model.Setup is { } setup)
+    {
+        <section class="card mfa-setup">
+            <div class="mfa-setup__qr" data-motion="clear">@Html.Raw(setup.QrSvg)</div>
+            <div class="stack" style="--gap:14px">
+                <h2 class="t-h3">1. Escanea el código</h2>
+                <p class="t-small">Con Google Authenticator, Microsoft Authenticator, Authy o 2FAS. Si no puedes escanear, escribe esta clave:</p>
+                <p><code class="mfa-key">@setup.SharedKey</code></p>
+                <h2 class="t-h3">2. Escribe el código que muestra la app</h2>
+                <form method="post" asp-page-handler="Activar" class="form">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    <div class="field"><label for="code">Código de 6 dígitos</label><input id="code" name="code" class="input input--code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required autofocus /></div>
+                    <div><button class="btn" type="submit"><span class="btn__label">Activar</span><partial name="_Arrow" /></button></div>
+                </form>
+            </div>
+        </section>
+    }
+    else if (!Model.Enabled)
+    {
+        <section class="card stack" style="--gap:14px">
+            <div class="split"><h2 class="t-h3">Estado</h2><span class="badge badge--muted">Desactivada</span></div>
+            <p>Con la verificación en dos pasos, alguien que conozca tu contraseña igual no puede entrar sin tu teléfono.</p>
+            <form method="post" asp-page-handler="Iniciar"><button class="btn" type="submit"><span class="btn__label">Activar verificación en dos pasos</span><partial name="_Arrow" /></button></form>
+        </section>
+    }
+    else
+    {
+        <section class="card stack" style="--gap:14px">
+            <div class="split"><h2 class="t-h3">Estado</h2><span class="badge badge--ok">Activa</span></div>
+            <p>Te quedan <strong>@Model.CodesLeft</strong> código(s) de recuperación.@(Model.CodesLeft <= 3 ? " Genera nuevos antes de quedarte sin ninguno." : "")</p>
+            @if (Model.MachineRemembered)
+            {
+                <form method="post" asp-page-handler="Olvidar"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Volver a pedir el código en este dispositivo</span></button></form>
+            }
+        </section>
+        <div class="cols-2">
+            <section class="card card--paper stack" style="--gap:12px">
+                <h2 class="t-h3">Nuevos códigos de recuperación</h2>
+                <p class="t-small">Los anteriores dejan de servir.</p>
+                <form method="post" asp-page-handler="Codigos" class="form">
+                    <div class="field"><label for="code-r">Código actual de la app</label><input id="code-r" name="code" class="input input--code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required /></div>
+                    <div><button class="btn btn--sm" type="submit"><span class="btn__label">Generar</span></button></div>
+                </form>
+            </section>
+            @if (!Model.RequiredForMe)
+            {
+                <section class="card stack" style="--gap:12px">
+                    <h2 class="t-h3">Desactivar</h2>
+                    <p class="t-small">Tu cuenta quedará protegida solo con la contraseña.</p>
+                    <form method="post" asp-page-handler="Desactivar" class="form" data-confirm="¿Desactivar la verificación en dos pasos?">
+                        <div class="field"><label for="code-d">Código actual de la app</label><input id="code-d" name="code" class="input input--code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required /></div>
+                        <div><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Desactivar</span></button></div>
+                    </form>
+                </section>
+            }
+        </div>
+    }
+</div>

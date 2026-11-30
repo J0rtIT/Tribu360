@@ -53,6 +53,8 @@ Spec-first, como plantea el TEG: primero se especifica y después se implementa.
 - La administración da de alta atletas uno a uno o desde un CSV (`nombre;correo;telefono;plan;solvente_hasta`, hasta 500 filas y 1 MB). Cada atleta recibe un enlace para crear su contraseña, que vence a los 3 días y sirve una sola vez.
 - Recuperación de contraseña por correo. Solo los envíos cuentan para el límite de 5 intentos por IP cada 15 minutos; abrir o recargar la página no consume intentos.
 - La administración ve el enlace de acceso solo de atletas sin contraseña (reenviar invitación). A quien ya tiene contraseña, la administración puede restablecérsela: el sistema genera una contraseña temporal, la envía por SMTP al correo del atleta sin mostrarla y obliga a cambiarla al ingresar. Si el correo no sale, la contraseña no cambia.
+- Verificación en dos pasos (MFA) con apps TOTP: el QR lleva el sello Evolution 360. Al activarla se dan 10 códigos de recuperación de un solo uso. `Security:RequireMfaForAdmins` obliga a la administración a activarla. La administración puede quitar el MFA a quien perdió el teléfono, nunca a sí misma.
+- Desactivar a un atleta cierra sus sesiones abiertas en un máximo de 5 minutos. Lo mismo ocurre al restablecer una contraseña o quitar el MFA.
 - Conciliar un pago es atómico: dos revisiones simultáneas (por ejemplo, un doble clic) no extienden la solvencia dos veces.
 - Una clase del horario se puede editar. Con reservas futuras no cambia de día ni baja el cupo por debajo de la ocupación más alta, y los atletas con reserva reciben un aviso si cambia la hora, el lugar, el entrenador o la disciplina.
 

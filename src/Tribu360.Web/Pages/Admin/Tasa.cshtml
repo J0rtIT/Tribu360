@@ -4,7 +4,7 @@
 <partial name="_PageHead" model='new PageHeadModel("Administración", "Tasa de cambio", "Bolívares por dólar. Se usa para conciliar pagos en bolívares, consolidar el mes en dólares y mostrar precios en Bs.") { Tabs = PageHeadModel.AdminTabs }' />
 <div class="wrap page-body stack" style="--gap:28px">
     <partial name="_Flash" model="Model" />
-    <div class="kpis">
+    <div class="kpis" data-items=":scope > .kpi">
         <div class="kpi kpi--dark">
             <p class="kpi__label">Tasa vigente</p>
             <p class="kpi__value">@(Model.Current is null ? "—" : Model.Current.VesPerUsd.ToString("N2", Display.Es))</p>

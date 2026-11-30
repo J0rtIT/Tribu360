@@ -10,7 +10,7 @@
     }
     else
     {
-        <div class="kpis">
+        <div class="kpis" data-items=":scope > .kpi">
             <div class="kpi kpi--dark"><p class="kpi__label">Por confirmar</p><p class="kpi__value">@Model.PendingCount</p><p class="kpi__hint">Solicitudes nuevas de atletas</p></div>
             <div class="kpi kpi--accent"><p class="kpi__label">Hoy</p><p class="kpi__value">@Model.TodayCount</p><p class="kpi__hint">Citas activas para hoy</p></div>
             <div class="kpi"><p class="kpi__label">Próximos 7 días</p><p class="kpi__value">@Model.Items.Count</p><p class="kpi__hint">Sin contar canceladas</p></div>

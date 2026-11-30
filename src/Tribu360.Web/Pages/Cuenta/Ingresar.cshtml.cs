@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Tribu360.Web.Domain;
+using Tribu360.Web.Infrastructure;
 
 namespace Tribu360.Web.Pages.Cuenta;
 
@@ -42,11 +43,12 @@ public class IngresarModel(SignInManager<ApplicationUser> signIn, UserManager<Ap
         {
             logger.LogInformation("Inicio de sesión de {Email}", Input.Email);
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
-            var roles = user is null ? [] : await users.GetRolesAsync(user);
-            return roles.Contains(Roles.Admin) ? RedirectToPage("/Admin/Index")
-                : roles.Contains(Roles.Trainer) ? RedirectToPage("/Entrenador/Index")
-                : RedirectToPage("/Atleta/Index");
+            return RedirectToPage(AccountRedirects.HomeFor(user is null ? [] : await users.GetRolesAsync(user)));
         }
+
+        // Contraseña correcta y MFA activo: falta el código de la app.
+        if (result.RequiresTwoFactor)
+            return RedirectToPage("/Cuenta/Verificar", new { returnUrl, remember = Input.Remember });
 
         ModelState.AddModelError(string.Empty, result.IsLockedOut
             ? "Cuenta bloqueada por varios intentos fallidos. Intenta en 15 minutos."

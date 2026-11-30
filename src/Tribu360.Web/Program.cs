@@ -25,6 +25,9 @@ builder.Services
     .AddDefaultTokenProviders()
     .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
 
+// Una contraseña restablecida o un MFA quitado cierran las demás sesiones en un máximo de 5 minutos.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(5));
+
 // Los enlaces de invitación y de restablecimiento vencen a los 3 días.
 builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromDays(3));
 
@@ -72,6 +75,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizePage("/Comunidad");
     o.Conventions.AuthorizePage("/Notificaciones");
     o.Conventions.AuthorizePage("/Cuenta/CambiarClave");
+    o.Conventions.AuthorizePage("/Cuenta/Seguridad");
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -87,6 +91,8 @@ builder.Services.Configure<BookingOptions>(builder.Configuration.GetSection("Boo
 builder.Services.AddOptions<PlansOptions>().Bind(builder.Configuration.GetSection(PlansOptions.Section)).ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<PlansOptions>, PlansOptionsValidator>();
 builder.Services.AddScoped<AthleteOnboardingService>();
+builder.Services.Configure<SecurityOptions>(builder.Configuration.GetSection(SecurityOptions.Section));
+builder.Services.AddScoped<MfaService>();
 builder.Services.AddScoped<PlanCatalog>();
 builder.Services.AddHostedService<PlanCatalogWatcher>();
 builder.Services.AddScoped<ClassBookingService>();

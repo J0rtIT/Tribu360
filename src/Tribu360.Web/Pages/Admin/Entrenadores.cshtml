@@ -9,7 +9,7 @@
             <h2 class="t-h3" style="margin-bottom:14px">Equipo</h2>
             <div class="table-wrap">
                 <table class="table">
-                    <thead><tr><th>Persona</th><th>Rol</th><th>Bloques</th><th>Tarifa por hora (USD)</th></tr></thead>
+                    <thead><tr><th>Persona</th><th>Rol</th><th>Bloques</th><th>Tarifa por hora (USD)</th><th>MFA</th></tr></thead>
                     <tbody>
                         @foreach (var s in Model.Staff)
                         {
@@ -22,6 +22,16 @@
                                         <input type="number" name="rate" step="0.5" min="0" value="@s.User.HourlyRate?.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="input" style="min-height:38px;padding:6px 10px;width:100px" aria-label="Tarifa por hora de @s.User.FullName" />
                                         <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Guardar</span></button>
                                     </form>
+                                </td>
+                                <td>
+                                    @if (s.User.TwoFactorEnabled)
+                                    {
+                                        <form method="post" asp-page-handler="Mfa" asp-route-userId="@s.User.Id" data-confirm="¿Quitar la verificación en dos pasos de @s.User.FullName?" class="cluster" style="--gap:6px">
+                                            <span class="badge badge--ok">Activa</span>
+                                            <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Quitar</span></button>
+                                        </form>
+                                    }
+                                    else { <span class="badge badge--muted">No</span> }
                                 </td>
                             </tr>
                         }
