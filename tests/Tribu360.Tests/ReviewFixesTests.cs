@@ -47,10 +47,12 @@ public class ReviewFixesTests
         for (var i = 0; i < 8; i++)
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Cuenta/Olvide")).StatusCode);
 
+        // Valores generados al vuelo: el formulario solo necesita algo que cumpla la política.
+        var attempt = PasswordGenerator.Generate();
         var codes = new List<HttpStatusCode>();
         for (var i = 0; i < 6; i++)
         {
-            var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["Input.Email"] = "a@t.test", ["Input.Code"] = "x", ["Input.Password"] = "Abcdefghij1", ["Input.Confirm"] = "Abcdefghij1" });
+            var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["Input.Email"] = "a@t.test", ["Input.Code"] = "x", ["Input.Password"] = attempt, ["Input.Confirm"] = attempt });
             codes.Add((await client.PostAsync("/Cuenta/Restablecer", form)).StatusCode);
         }
         Assert.DoesNotContain(HttpStatusCode.TooManyRequests, codes.Take(5));
@@ -138,7 +140,8 @@ public class ReviewFixesTests
         using var scope = sp.CreateScope();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var onboarding = scope.ServiceProvider.GetRequiredService<AthleteOnboardingService>();
-        var athlete = await AthleteWithPassword(users, "Vieja.Clave123");
+        var original = PasswordGenerator.Generate();
+        var athlete = await AthleteWithPassword(users, original);
 
         var r = await onboarding.ResetPasswordByAdminAsync(athlete.Id, "https://tribu.test/Cuenta/Ingresar");
 
@@ -149,7 +152,7 @@ public class ReviewFixesTests
 
         var fresh = await users.FindByIdAsync(athlete.Id);
         Assert.True(fresh!.MustChangePassword);
-        Assert.False(await users.CheckPasswordAsync(fresh, "Vieja.Clave123"));
+        Assert.False(await users.CheckPasswordAsync(fresh, original));
         Assert.True(await users.CheckPasswordAsync(fresh, temp));
     }
 
@@ -161,7 +164,8 @@ public class ReviewFixesTests
         {
             using var scope = sp.CreateScope();
             var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            var athlete = await AthleteWithPassword(users, "Vieja.Clave123");
+            var original = PasswordGenerator.Generate();
+            var athlete = await AthleteWithPassword(users, original);
 
             var r = await scope.ServiceProvider.GetRequiredService<AthleteOnboardingService>().ResetPasswordByAdminAsync(athlete.Id, "https://x/");
 
@@ -171,7 +175,7 @@ public class ReviewFixesTests
             Assert.False(fresh.MustChangePassword);
             using var check = sp.CreateScope();
             var checkUsers = check.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-            Assert.True(await checkUsers.CheckPasswordAsync((await checkUsers.FindByIdAsync(athlete.Id))!, "Vieja.Clave123"));
+            Assert.True(await checkUsers.CheckPasswordAsync((await checkUsers.FindByIdAsync(athlete.Id))!, original));
         }
 
         using var h2 = new TestHost();
