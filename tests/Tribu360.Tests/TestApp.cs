@@ -32,9 +32,9 @@ public sealed class TestApp : WebApplicationFactory<Program>
         builder.UseSetting("Database:Provider", "Sqlite");
         builder.UseSetting("ConnectionStrings:Default", $"Data Source={DbFile}");
         builder.UseSetting("Seed:TestData:Enabled", "true");
-        builder.UseSetting("Seed:TestData:Passwords:Administrador", AdminPassword);
-        builder.UseSetting("Seed:TestData:Passwords:Entrenador", TrainerPassword);
-        builder.UseSetting("Seed:TestData:Passwords:Atleta", AthletePassword);
+        // Una credencial generada por rol para esta corrida (Seed:TestData:Passwords:<rol>).
+        foreach (var (role, generated) in new[] { ("Administrador", AdminPassword), ("Entrenador", TrainerPassword), ("Atleta", AthletePassword) })
+            builder.UseSetting($"{Tribu360.Web.Data.TestDataOptions.Section}:Passwords:{role}", generated);
         foreach (var (k, v) in _extra) builder.UseSetting(k, v);
     }
 
