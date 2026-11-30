@@ -16,7 +16,13 @@ dotnet tool restore
 dotnet run --project src/Tribu360.Web
 ```
 
-Al arrancar en **Development**, la aplicación aplica las migraciones y crea datos de demostración. Todas las cuentas usan la contraseña `Demo.Tribu360!`, definida en `appsettings.Development.json`:
+Al arrancar en **Development**, la aplicación aplica las migraciones y crea datos de demostración. Ninguna contraseña está en el repositorio. Para fijar la de las cuentas demo:
+
+```bash
+dotnet user-secrets --project src/Tribu360.Web set "Seed:DemoPassword" "<tu-contraseña-de-10-o-más>"
+```
+
+Si no la configuras, la aplicación genera una aleatoria en el primer arranque y la muestra una sola vez en la consola. Las cuentas son:
 
 | Rol | Correo |
 |---|---|

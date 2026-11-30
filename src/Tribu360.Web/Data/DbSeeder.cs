@@ -7,8 +7,9 @@ namespace Tribu360.Web.Data;
 
 /// <summary>
 /// Crea los roles y el administrador inicial. En Desarrollo agrega datos de demostración.
-/// En Producción el administrador se toma de la configuración (Seed:AdminEmail / Seed:AdminPassword),
-/// nunca de un valor fijo en el código.
+/// Ninguna contraseña vive en el código: el administrador sale de Seed:AdminEmail / Seed:AdminPassword
+/// y las cuentas demo de Seed:DemoPassword (user-secrets o variables de entorno). Si en Desarrollo
+/// no hay contraseña demo configurada, se genera una aleatoria y se muestra una sola vez en el log.
 /// </summary>
 public static class DbSeeder
 {
@@ -29,16 +30,26 @@ public static class DbSeeder
             if (!await roles.RoleExistsAsync(role))
                 await roles.CreateAsync(new IdentityRole(role));
 
-        var adminEmail = config["Seed:AdminEmail"];
-        var adminPassword = config["Seed:AdminPassword"];
+        string? demoPassword = null;
+        if (includeDemoData && !await db.Trainers.AnyAsync())
+        {
+            demoPassword = config["Seed:DemoPassword"];
+            if (string.IsNullOrWhiteSpace(demoPassword))
+            {
+                demoPassword = GeneratePassword();
+                logger.LogWarning("Contraseña generada para las cuentas demo (configura Seed:DemoPassword para fijarla): {Password}", demoPassword);
+            }
+        }
+
+        var adminEmail = config["Seed:AdminEmail"] ?? (includeDemoData ? "admin@tribu360.demo" : null);
+        var adminPassword = config["Seed:AdminPassword"] ?? demoPassword;
         if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
             await EnsureUserAsync(users, adminEmail, adminPassword, "Administración Tribu", Roles.Admin, clock.Today, 6m, logger);
         else if (!await db.UserRoles.AnyAsync())
             logger.LogWarning("No hay administrador. Configura Seed:AdminEmail y Seed:AdminPassword (user-secrets o variables de entorno).");
 
-        if (!includeDemoData || await db.Trainers.AnyAsync()) return;
+        if (demoPassword is null) return;
 
-        const string demoPassword = "Demo.Tribu360!";
         var today = clock.Today;
 
         var plans = new[]
@@ -113,7 +124,14 @@ public static class DbSeeder
             new Post { Kind = PostKind.Noticia, Title = "Nuevo horario sabatino", Summary = "Desde este mes hay clases los sábados de 8:00 a 12:00.", PublishedAt = clock.Now.AddDays(-10) },
             new Post { Kind = PostKind.Anuncio, Title = "Reporta tu mensualidad antes del día 5", Summary = "Así mantienes tu solvencia y tu cupo en las clases.", PublishedAt = clock.Now.AddDays(-2), IsPinned = true });
         await db.SaveChangesAsync();
-        logger.LogInformation("Datos de demostración creados. Contraseña de las cuentas demo: {Password}", demoPassword);
+        logger.LogInformation("Datos de demostración creados.");
+    }
+
+    private static string GeneratePassword()
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        var chars = System.Security.Cryptography.RandomNumberGenerator.GetItems<char>(alphabet, 14);
+        return "T360-" + new string(chars) + "!";
     }
 
     private static async Task<ApplicationUser> EnsureUserAsync(UserManager<ApplicationUser> users, string email, string password,
