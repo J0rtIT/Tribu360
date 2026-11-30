@@ -21,12 +21,16 @@ public class ClasesModel(AppDbContext db, ClassBookingService classes, IBusiness
         [Range(15, 240, ErrorMessage = "Duración entre 15 y 240 minutos.")] public int DurationMinutes { get; set; } = 60;
         [Range(1, 200, ErrorMessage = "Cupo entre 1 y 200.")] public int Capacity { get; set; } = 12;
         [StringLength(80)] public string? Location { get; set; }
+
+        public ScheduleChange ToChange() => new(DisciplineId, TrainerProfileId, DayOfWeek, StartTime, DurationMinutes, Capacity, Location);
     }
 
-    public record RosterClass(ClassSchedule Schedule, List<ClassBooking> Bookings);
 
     [BindProperty] public ScheduleInput Input { get; set; } = new();
     [BindProperty(SupportsGet = true)] public DateOnly? Date { get; set; }
+
+    /// <summary>Clase del horario que se está editando (si no, el formulario agrega una nueva).</summary>
+    [BindProperty(SupportsGet = true)] public int? Edit { get; set; }
 
     public List<Discipline> Disciplines { get; private set; } = [];
     public List<ClassSchedule> Schedules { get; private set; } = [];
@@ -34,7 +38,17 @@ public class ClasesModel(AppDbContext db, ClassBookingService classes, IBusiness
     public List<RosterClass> Roster { get; private set; } = [];
     public DateTime Now { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken ct) => await LoadAsync(ct);
+    public async Task OnGetAsync(CancellationToken ct)
+    {
+        await LoadAsync(ct);
+        if (Edit is { } id && Schedules.FirstOrDefault(s => s.Id == id) is { } c)
+            Input = new ScheduleInput
+            {
+                DisciplineId = c.DisciplineId, TrainerProfileId = c.TrainerProfileId, DayOfWeek = c.DayOfWeek, StartTime = c.StartTime,
+                DurationMinutes = c.DurationMinutes, Capacity = c.Capacity, Location = c.Location
+            };
+        else Edit = null;
+    }
 
     public async Task<IActionResult> OnPostDisciplineAsync(string name, string? description, CancellationToken ct)
     {
@@ -47,6 +61,13 @@ public class ClasesModel(AppDbContext db, ClassBookingService classes, IBusiness
             await db.SaveChangesAsync(ct);
             Flash($"Disciplina {name} creada.");
         }
+        return RedirectToPage(new { Date });
+    }
+
+    public async Task<IActionResult> OnPostRenameDisciplineAsync(int id, string? name, string? description, CancellationToken ct)
+    {
+        var r = await classes.UpdateDisciplineAsync(id, name, description, ct);
+        Flash(r.Succeeded ? "Disciplina actualizada." : r.Error!, r.Succeeded);
         return RedirectToPage(new { Date });
     }
 
@@ -63,13 +84,17 @@ public class ClasesModel(AppDbContext db, ClassBookingService classes, IBusiness
     public async Task<IActionResult> OnPostScheduleAsync(CancellationToken ct)
     {
         if (!ModelState.IsValid) { await LoadAsync(ct); return Page(); }
-        db.ClassSchedules.Add(new ClassSchedule
+
+        if (Edit is { } id)
         {
-            DisciplineId = Input.DisciplineId, TrainerProfileId = Input.TrainerProfileId, DayOfWeek = Input.DayOfWeek,
-            StartTime = Input.StartTime, DurationMinutes = Input.DurationMinutes, Capacity = Input.Capacity,
-            Location = string.IsNullOrWhiteSpace(Input.Location) ? null : Input.Location.Trim()
-        });
-        await db.SaveChangesAsync(ct);
+            var updated = await classes.UpdateScheduleAsync(id, Input.ToChange(), ct);
+            if (!updated.Succeeded) { ModelState.AddModelError(string.Empty, updated.Error!); await LoadAsync(ct); return Page(); }
+            Flash(updated.Value!);
+            return RedirectToPage(new { Date, Edit = (int?)null });
+        }
+
+        var created = await classes.CreateScheduleAsync(Input.ToChange(), ct);
+        if (!created.Succeeded) { ModelState.AddModelError(string.Empty, created.Error!); await LoadAsync(ct); return Page(); }
         Flash("Clase agregada al horario.");
         return RedirectToPage(new { Date });
     }
@@ -98,7 +123,7 @@ public class ClasesModel(AppDbContext db, ClassBookingService classes, IBusiness
         Disciplines = await db.Disciplines.AsNoTracking().OrderBy(d => d.Name).ToListAsync(ct);
         Schedules = await db.ClassSchedules.AsNoTracking().Include(c => c.Discipline).Include(c => c.TrainerProfile).ThenInclude(t => t!.User)
             .ToListAsync(ct);
-        Schedules = Schedules.OrderBy(c => ((int)c.DayOfWeek + 6) % 7).ThenBy(c => c.StartTime).ToList();
+        Schedules = Schedules.OrderBy(c => c.DayOfWeek.MondayIndex()).ThenBy(c => c.StartTime).ToList();
         Trainers = await db.Trainers.AsNoTracking().OrderBy(t => t.User.FullName)
             .Select(t => new SelectListItem(t.User.FullName, t.Id.ToString())).ToListAsync(ct);
 

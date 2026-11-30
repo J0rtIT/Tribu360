@@ -8,8 +8,9 @@ using Tribu360.Web.Services;
 
 namespace Tribu360.Web.Pages.Atleta;
 
-public class PagosModel(AppDbContext db, FinanceService finance, IBusinessClock clock) : AppPageModel
+public class PagosModel(AppDbContext db, FinanceService finance, ExchangeRateService rates, IBusinessClock clock) : AppPageModel
 {
+    public RateQuote? Rate { get; private set; }
     public class InputModel
     {
         [Required, Range(0.01, 100000, ErrorMessage = "Monto no válido."), Display(Name = "Monto")]
@@ -50,13 +51,14 @@ public class PagosModel(AppDbContext db, FinanceService finance, IBusinessClock 
             return Page();
         }
 
-        Flash("Pago reportado. Te avisaremos cuando la administración lo concilie.");
+        Flash("Pago reportado. Recibirás un aviso en el portal cuando la administración lo revise.");
         return RedirectToPage();
     }
 
     private async Task LoadAsync(CancellationToken ct)
     {
         Account = await finance.GetAthleteAccountAsync(UserId, ct);
+        Rate = await rates.GetCurrentAsync(ct);
         History = await db.Payments.AsNoTracking().Where(p => p.AthleteId == UserId)
             .OrderByDescending(p => p.CreatedAt).Take(30).ToListAsync(ct);
     }

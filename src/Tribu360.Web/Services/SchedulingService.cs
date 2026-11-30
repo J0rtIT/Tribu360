@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Tribu360.Web.Data;
 using Tribu360.Web.Domain;
+using Tribu360.Web.Infrastructure;
 
 namespace Tribu360.Web.Services;
 
@@ -20,7 +21,7 @@ public class SchedulingOptions
 
 public record SlotOption(DateTime Start, DateTime End, int Remaining, int Capacity);
 
-public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<SchedulingOptions> options)
+public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<SchedulingOptions> options, NotificationService notifications)
 {
     private readonly SchedulingOptions _opt = options.Value;
 
@@ -92,6 +93,12 @@ public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<S
             CreatedAt = clock.Now
         };
         db.Appointments.Add(appointment);
+
+        var trainerUserId = await db.Trainers.Where(t => t.Id == trainerId).Select(t => t.UserId).FirstAsync(ct);
+        var athleteName = await db.Users.Where(u => u.Id == athleteId).Select(u => u.FullName).FirstAsync(ct);
+        notifications.Queue(trainerUserId, "Nueva solicitud de cita",
+            $"{athleteName} pidió una sesión el {Display.Day(slot.Start)} a las {Display.Time(slot.Start)}.", "/Entrenador/Index");
+
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return Result<Appointment>.Ok(appointment);
@@ -99,7 +106,8 @@ public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<S
 
     public async Task<Result> CancelByAthleteAsync(int appointmentId, string athleteId, CancellationToken ct = default)
     {
-        var a = await db.Appointments.FirstOrDefaultAsync(x => x.Id == appointmentId && x.AthleteId == athleteId, ct);
+        var a = await db.Appointments.Include(x => x.TrainerProfile).Include(x => x.Athlete)
+            .FirstOrDefaultAsync(x => x.Id == appointmentId && x.AthleteId == athleteId, ct);
         if (a is null) return Result.Fail("No encontramos esa cita.");
         if (!a.BlocksSlot) return Result.Fail("La cita ya no está activa.");
         if (a.Start - clock.Now < TimeSpan.FromHours(_opt.CancelWindowHours))
@@ -107,6 +115,8 @@ public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<S
 
         a.Status = AppointmentStatus.Cancelada;
         a.CancelReason = "Cancelada por el atleta";
+        notifications.Queue(a.TrainerProfile.UserId, "Cita cancelada por el atleta",
+            $"{a.Athlete.FullName} canceló la sesión del {Display.Day(a.Start)} a las {Display.Time(a.Start)}.", "/Entrenador/Index");
         await db.SaveChangesAsync(ct);
         return Result.Ok();
     }
@@ -114,7 +124,8 @@ public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<S
     /// <summary>Cambia el estado de una cita desde la agenda del entrenador.</summary>
     public async Task<Result> UpdateByTrainerAsync(int appointmentId, int trainerId, AppointmentStatus status, string? reason, CancellationToken ct = default)
     {
-        var a = await db.Appointments.FirstOrDefaultAsync(x => x.Id == appointmentId && x.TrainerProfileId == trainerId, ct);
+        var a = await db.Appointments.Include(x => x.TrainerProfile).ThenInclude(t => t.User)
+            .FirstOrDefaultAsync(x => x.Id == appointmentId && x.TrainerProfileId == trainerId, ct);
         if (a is null) return Result.Fail("No encontramos esa cita.");
 
         var allowed = (a.Status, status) switch
@@ -129,6 +140,21 @@ public class SchedulingService(AppDbContext db, IBusinessClock clock, IOptions<S
         a.Status = status;
         if (status == AppointmentStatus.Cancelada)
             a.CancelReason = string.IsNullOrWhiteSpace(reason) ? "Cancelada por el entrenador" : reason.Trim();
+
+        var when = $"{Display.Day(a.Start)} a las {Display.Time(a.Start)}";
+        var trainer = a.TrainerProfile.User.FullName;
+        switch (status)
+        {
+            case AppointmentStatus.Confirmada:
+                notifications.Queue(a.AthleteId, "Cita confirmada", $"{trainer} confirmó tu sesión del {when}.", "/Atleta/Citas");
+                break;
+            case AppointmentStatus.Cancelada:
+                notifications.Queue(a.AthleteId, "Cita cancelada", $"{trainer} canceló tu sesión del {when}: {a.CancelReason}.", "/Atleta/Citas");
+                break;
+            case AppointmentStatus.NoAsistio:
+                notifications.Queue(a.AthleteId, "Inasistencia registrada", $"{trainer} marcó que no asististe a la sesión del {when}.", "/Atleta/Citas");
+                break;
+        }
         await db.SaveChangesAsync(ct);
         return Result.Ok();
     }

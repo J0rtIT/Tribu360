@@ -1,0 +1,48 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.RestablecerModel
+@{ ViewData["Title"] = "Elegir contraseña"; }
+<section class="auth">
+    <div class="auth__art">
+        <span class="hero__glow hero__glow--1" aria-hidden="true"></span>
+        <img src="~/img/brand/tribu-maquinas-dark.png" alt="Tribu Máquinas 360" width="490" height="343" />
+    </div>
+    <div class="auth__panel">
+        <div class="auth__box">
+            <div class="stack" style="--gap:8px">
+                <p class="t-eyebrow t-eyebrow--koi">Tu cuenta</p>
+                <h1 class="t-h1">Elige tu contraseña</h1>
+            </div>
+            @if (Model.Done)
+            {
+                <div class="alert alert--ok" role="status">Listo, tu contraseña quedó guardada.</div>
+                <a class="btn btn--block" asp-page="/Cuenta/Ingresar"><span class="btn__label">Ingresar</span><partial name="_Arrow" /></a>
+            }
+            else if (Model.InvalidLink)
+            {
+                <div class="alert alert--bad" role="status">El enlace está incompleto. Ábrelo tal como llegó o pide uno nuevo.</div>
+                <p class="t-small"><a class="link" asp-page="/Cuenta/Olvide">Pedir un enlace nuevo</a></p>
+            }
+            else
+            {
+                <form method="post" class="form">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    <input asp-for="Input.Email" type="hidden" />
+                    <input asp-for="Input.Code" type="hidden" />
+                    <p class="t-small">Cuenta: <strong>@Model.Input.Email</strong></p>
+                    <div class="field">
+                        <label asp-for="Input.Password"></label>
+                        <input asp-for="Input.Password" class="input" autocomplete="new-password" />
+                        <span asp-validation-for="Input.Password" class="field-validation-error"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Input.Confirm"></label>
+                        <input asp-for="Input.Confirm" class="input" autocomplete="new-password" />
+                        <span asp-validation-for="Input.Confirm" class="field-validation-error"></span>
+                    </div>
+                    <p class="t-small">Mínimo 10 caracteres, con mayúscula, minúscula y número.</p>
+                    <button class="btn btn--block" type="submit"><span class="btn__label">Guardar contraseña</span><partial name="_Arrow" /></button>
+                </form>
+            }
+        </div>
+    </div>
+</section>

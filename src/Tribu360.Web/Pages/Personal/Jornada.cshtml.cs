@@ -22,7 +22,7 @@ public class JornadaModel(AppDbContext db, TimeTrackingService time, IBusinessCl
         Open = await time.GetOpenEntryAsync(UserId, ct);
         Recent = await db.TimeEntries.AsNoTracking().Where(t => t.UserId == UserId)
             .OrderByDescending(t => t.ClockIn).Take(14).ToListAsync(ct);
-        var monday = clock.Today.AddDays(-(((int)clock.Today.DayOfWeek + 6) % 7)).ToDateTime(TimeOnly.MinValue);
+        var monday = clock.Today.StartOfWeek().ToDateTime(TimeOnly.MinValue);
         WeekHours = Math.Round(Recent.Where(t => t.ClockIn >= monday).Sum(t => t.Hours), 2);
     }
 

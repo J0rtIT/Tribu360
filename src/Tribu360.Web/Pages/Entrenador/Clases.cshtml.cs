@@ -4,7 +4,6 @@ using Tribu360.Web.Data;
 using Tribu360.Web.Domain;
 using Tribu360.Web.Infrastructure;
 using Tribu360.Web.Services;
-using RosterClass = Tribu360.Web.Pages.Admin.ClasesModel.RosterClass;
 
 namespace Tribu360.Web.Pages.Entrenador;
 

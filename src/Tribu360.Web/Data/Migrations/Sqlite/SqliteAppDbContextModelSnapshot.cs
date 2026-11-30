@@ -401,6 +401,40 @@ namespace Tribu360.Web.Data.Migrations.Sqlite
                     b.ToTable("Disciplines");
                 });
 
+            modelBuilder.Entity("Tribu360.Web.Domain.ExchangeRate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RecordedById")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("VesPerUsd")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Date")
+                        .IsUnique();
+
+                    b.ToTable("ExchangeRates");
+                });
+
             modelBuilder.Entity("Tribu360.Web.Domain.Expense", b =>
                 {
                     b.Property<int>("Id")
@@ -480,6 +514,11 @@ namespace Tribu360.Web.Data.Migrations.Sqlite
                     b.Property<bool>("IsActive")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
                     b.Property<double>("MonthlyFee")
                         .HasPrecision(14, 2)
                         .HasColumnType("REAL");
@@ -494,7 +533,47 @@ namespace Tribu360.Web.Data.Migrations.Sqlite
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Key")
+                        .IsUnique();
+
                     b.ToTable("MembershipPlans");
+                });
+
+            modelBuilder.Entity("Tribu360.Web.Domain.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ReadAt", "CreatedAt");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("Tribu360.Web.Domain.Payment", b =>
@@ -504,6 +583,10 @@ namespace Tribu360.Web.Data.Migrations.Sqlite
                         .HasColumnType("INTEGER");
 
                     b.Property<double>("Amount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("AmountUsd")
                         .HasPrecision(14, 2)
                         .HasColumnType("REAL");
 
@@ -526,6 +609,10 @@ namespace Tribu360.Web.Data.Migrations.Sqlite
 
                     b.Property<DateOnly>("PaidOn")
                         .HasColumnType("TEXT");
+
+                    b.Property<double?>("RateVesPerUsd")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("REAL");
 
                     b.Property<string>("Reference")
                         .HasMaxLength(40)
@@ -800,6 +887,15 @@ namespace Tribu360.Web.Data.Migrations.Sqlite
                     b.Navigation("Athlete");
 
                     b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("Tribu360.Web.Domain.Notification", b =>
+                {
+                    b.HasOne("Tribu360.Web.Domain.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Tribu360.Web.Domain.Payment", b =>

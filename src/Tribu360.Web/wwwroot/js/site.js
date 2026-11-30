@@ -19,6 +19,11 @@
     if (msg && !window.confirm(msg)) e.preventDefault();
   });
 
+  // Campos con enlaces para copiar: se seleccionan completos al enfocarlos
+  document.addEventListener('focusin', e => {
+    if (e.target.matches?.('[data-select-on-focus]')) e.target.select();
+  });
+
   // Reloj de la jornada
   const clock = document.querySelector('[data-clock]');
   if (clock) {

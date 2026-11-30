@@ -1,0 +1,39 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.OlvideModel
+@{ ViewData["Title"] = "Recuperar contraseña"; }
+<section class="auth">
+    <div class="auth__art">
+        <span class="hero__glow hero__glow--1" aria-hidden="true"></span>
+        <img src="~/img/brand/tribu-maquinas-dark.png" alt="Tribu Máquinas 360" width="490" height="343" />
+    </div>
+    <div class="auth__panel">
+        <div class="auth__box">
+            <div class="stack" style="--gap:8px">
+                <p class="t-eyebrow t-eyebrow--koi">Tu cuenta</p>
+                <h1 class="t-h1">¿Olvidaste tu contraseña?</h1>
+            </div>
+            @if (!Model.EmailEnabled)
+            {
+                <div class="alert" role="status">La recuperación por correo aún no está activa. Pide en la recepción un enlace para elegir una contraseña nueva: la administración puede generarlo desde la lista de atletas.</div>
+            }
+            else if (Model.Sent)
+            {
+                <div class="alert alert--ok" role="status">Si el correo está registrado, te enviamos un enlace para elegir una contraseña nueva. Revisa también la carpeta de spam. El enlace vence en 3 días.</div>
+            }
+            else
+            {
+                <p>Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.</p>
+                <form method="post" class="form">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                    <div class="field">
+                        <label asp-for="Input.Email"></label>
+                        <input asp-for="Input.Email" class="input" autocomplete="email" />
+                        <span asp-validation-for="Input.Email" class="field-validation-error"></span>
+                    </div>
+                    <button class="btn btn--block" type="submit"><span class="btn__label">Enviar enlace</span><partial name="_Arrow" /></button>
+                </form>
+            }
+            <p class="t-small"><a class="link" asp-page="/Cuenta/Ingresar">Volver a ingresar</a></p>
+        </div>
+    </div>
+</section>

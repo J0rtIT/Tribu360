@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Tribu360.Web.Data;
 using Tribu360.Web.Domain;
+using Tribu360.Web.Infrastructure;
 
 namespace Tribu360.Web.Services;
 
@@ -30,7 +31,10 @@ public record ClassOccurrence(
     public bool IsFull => Booked >= Capacity;
 }
 
-public class ClassBookingService(AppDbContext db, IBusinessClock clock, FinanceService finance, IOptions<BookingOptions> options)
+/// <summary>Datos de una clase del horario al crearla o editarla.</summary>
+public record ScheduleChange(int DisciplineId, int? TrainerProfileId, DayOfWeek DayOfWeek, TimeOnly StartTime, int DurationMinutes, int Capacity, string? Location);
+
+public class ClassBookingService(AppDbContext db, IBusinessClock clock, FinanceService finance, NotificationService notifications, IOptions<BookingOptions> options)
 {
     private readonly BookingOptions _opt = options.Value;
 
@@ -179,4 +183,122 @@ public class ClassBookingService(AppDbContext db, IBusinessClock clock, FinanceS
 
         return Result.Ok();
     }
+
+    // ---- Horario: alta, edición y disciplinas ----
+
+    public async Task<Result<ClassSchedule>> CreateScheduleAsync(ScheduleChange change, CancellationToken ct = default)
+    {
+        var invalid = await ValidateScheduleAsync(change, ct);
+        if (invalid is not null) return Result<ClassSchedule>.Fail(invalid);
+
+        var schedule = new ClassSchedule();
+        Apply(schedule, change);
+        db.ClassSchedules.Add(schedule);
+        await db.SaveChangesAsync(ct);
+        return Result<ClassSchedule>.Ok(schedule);
+    }
+
+    /// <summary>
+    /// Edita una clase del horario. Con reservas futuras no se puede cambiar el día (las reservas son de fechas
+    /// concretas) ni bajar el cupo por debajo de la ocupación más alta. Si cambia la hora, la duración, el lugar,
+    /// el entrenador o la disciplina, se avisa a los atletas con reserva.
+    /// </summary>
+    public Task<Result<string>> UpdateScheduleAsync(int scheduleId, ScheduleChange change, CancellationToken ct = default) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(() => UpdateScheduleCoreAsync(scheduleId, change, ct));
+
+    private async Task<Result<string>> UpdateScheduleCoreAsync(int scheduleId, ScheduleChange change, CancellationToken ct)
+    {
+        db.ChangeTracker.Clear();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+
+        var c = await db.ClassSchedules.Include(x => x.Discipline).Include(x => x.TrainerProfile).ThenInclude(t => t!.User)
+            .FirstOrDefaultAsync(x => x.Id == scheduleId, ct);
+        if (c is null) return Result<string>.Fail("No encontramos esa clase.");
+
+        var invalid = await ValidateScheduleAsync(change, ct);
+        if (invalid is not null) return Result<string>.Fail(invalid);
+
+        var now = clock.Now;
+        var today = DateOnly.FromDateTime(now);
+        var future = (await db.ClassBookings
+                .Where(b => b.ClassScheduleId == scheduleId && b.Status == BookingStatus.Reservada && b.Date >= today)
+                .Select(b => new { b.AthleteId, b.Date }).ToListAsync(ct))
+            .Where(b => b.Date.ToDateTime(c.StartTime) > now).ToList();
+
+        if (future.Count > 0 && change.DayOfWeek != c.DayOfWeek)
+            return Result<string>.Fail($"La clase tiene {future.Count} reserva(s) futura(s). Para moverla de día, pausa esta clase y crea una nueva: así nadie pierde su cupo sin aviso.");
+
+        var peak = future.GroupBy(b => b.Date).Select(g => g.Count()).DefaultIfEmpty(0).Max();
+        if (change.Capacity < peak)
+            return Result<string>.Fail($"Hay un día con {peak} reservas; el cupo no puede quedar por debajo de eso.");
+
+        var before = Describe(c);
+        var timeChanged = c.StartTime != change.StartTime || c.DurationMinutes != change.DurationMinutes;
+        var otherChanged = c.DisciplineId != change.DisciplineId || c.TrainerProfileId != change.TrainerProfileId
+                           || !string.Equals(c.Location, Clean(change.Location), StringComparison.Ordinal);
+        Apply(c, change);
+
+        var message = "Clase actualizada.";
+        if (future.Count > 0 && (timeChanged || otherChanged))
+        {
+            await db.Entry(c).Reference(x => x.Discipline).LoadAsync(ct);
+            if (c.TrainerProfileId is not null) await db.Entry(c).Reference(x => x.TrainerProfile).Query().Include(t => t!.User).LoadAsync(ct);
+            else c.TrainerProfile = null;
+
+            var dates = future.Select(b => b.Date).Distinct().OrderBy(d => d).Select(d => Display.Day(d));
+            var athletes = future.Select(b => b.AthleteId).Distinct().ToList();
+            notifications.Queue(athletes, $"Cambio en tu clase de {c.Discipline.Name}",
+                $"Antes: {before}. Ahora: {Describe(c)}. Aplica a tus reservas del {string.Join(", ", dates)}.", "/Atleta/Clases");
+            message += $" Avisamos a {athletes.Count} atleta(s) con reserva.";
+        }
+
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return Result<string>.Ok(message);
+    }
+
+    /// <summary>Renombra una disciplina o cambia su descripción; el nombre no se puede repetir.</summary>
+    public async Task<Result> UpdateDisciplineAsync(int id, string? name, string? description, CancellationToken ct = default)
+    {
+        name = name?.Trim() ?? "";
+        if (name.Length is < 2 or > 60) return Result.Fail("Escribe un nombre de 2 a 60 caracteres.");
+        var lower = name.ToLower();
+        if (await db.Disciplines.AnyAsync(d => d.Id != id && d.Name.ToLower() == lower, ct)) return Result.Fail("Ya existe una disciplina con ese nombre.");
+
+        var d = await db.Disciplines.FindAsync([id], ct);
+        if (d is null) return Result.Fail("No encontramos esa disciplina.");
+        d.Name = name;
+        d.Description = Clean(description);
+        await db.SaveChangesAsync(ct);
+        return Result.Ok();
+    }
+
+    private async Task<string?> ValidateScheduleAsync(ScheduleChange c, CancellationToken ct)
+    {
+        if (c.DurationMinutes is < 15 or > 240) return "La duración va de 15 a 240 minutos.";
+        if (c.Capacity is < 1 or > 200) return "El cupo va de 1 a 200.";
+        if (c.Location is { Length: > 80 }) return "El lugar admite hasta 80 caracteres.";
+        if (c.StartTime.AddMinutes(c.DurationMinutes) < c.StartTime) return "La clase no puede pasar de medianoche.";
+        if (!await db.Disciplines.AnyAsync(d => d.Id == c.DisciplineId, ct)) return "Elige una disciplina válida.";
+        if (c.TrainerProfileId is { } t && !await db.Trainers.AnyAsync(x => x.Id == t, ct)) return "Elige un entrenador válido.";
+        return null;
+    }
+
+    private static void Apply(ClassSchedule s, ScheduleChange c)
+    {
+        s.DisciplineId = c.DisciplineId;
+        s.TrainerProfileId = c.TrainerProfileId;
+        s.DayOfWeek = c.DayOfWeek;
+        s.StartTime = c.StartTime;
+        s.DurationMinutes = c.DurationMinutes;
+        s.Capacity = c.Capacity;
+        s.Location = Clean(c.Location);
+    }
+
+    private static string Describe(ClassSchedule c) =>
+        $"{c.Discipline.Name}, {Display.DayName(c.DayOfWeek)} {c.StartTime:HH:mm}–{c.EndTime:HH:mm}"
+        + (c.TrainerProfile is { } t ? $" con {t.User.FullName}" : "")
+        + (c.Location is { } l ? $" en {l}" : "");
+
+    private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }
