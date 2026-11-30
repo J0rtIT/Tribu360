@@ -1,0 +1,101 @@
+@page
+@model Tribu360.Web.Pages.Admin.ClasesModel
+@{
+    ViewData["Title"] = "Clases";
+    var days = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+}
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Clases y horario", "Crea disciplinas, arma el horario semanal y pasa la lista de cada clase.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:36px">
+    <partial name="_Flash" model="Model" />
+
+    <section class="stack" style="--gap:16px">
+        <form method="get" class="split" style="align-items:end">
+            <h2 class="t-h2">Lista del día</h2>
+            <div class="cluster" style="--gap:8px">
+                <input type="date" name="date" class="input" style="width:auto" value="@Model.Date?.ToString("yyyy-MM-dd")" aria-label="Fecha" />
+                <button class="btn btn--ghost" type="submit"><span class="btn__label">Ver</span></button>
+            </div>
+        </form>
+        <partial name="_Roster" model="(Model.Roster, Model.Date!.Value, Model.Now)" />
+    </section>
+
+    <div class="cols-2">
+        <section>
+            <h2 class="t-h3" style="margin-bottom:14px">Horario semanal</h2>
+            @if (Model.Schedules.Count == 0)
+            {
+                <p class="empty">Aún no hay clases. Crea una disciplina y agrega su horario.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Día</th><th>Hora</th><th>Disciplina</th><th>Entrenador</th><th class="num">Cupo</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.Schedules)
+                            {
+                                <tr>
+                                    <td style="text-transform:capitalize">@Display.DayName(c.DayOfWeek)</td>
+                                    <td>@c.StartTime.ToString("HH:mm")–@c.EndTime.ToString("HH:mm")</td>
+                                    <td>@c.Discipline.Name @if (!c.IsActive) { <span class="badge badge--muted">Pausada</span> }</td>
+                                    <td>@(c.TrainerProfile?.User.FullName ?? "—")</td>
+                                    <td class="num">@c.Capacity</td>
+                                    <td class="actions"><form method="post" asp-page-handler="ToggleSchedule" asp-route-id="@c.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(c.IsActive ? "Pausar" : "Activar")</span></button></form></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <div class="stack" style="--gap:20px">
+            <section class="card card--paper">
+                <h2 class="t-h3" style="margin-bottom:18px">Agregar clase al horario</h2>
+                @if (Model.Disciplines.Count == 0)
+                {
+                    <p class="t-small">Primero crea una disciplina.</p>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Schedule" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" class="form">
+                        <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+                        <div class="form__row">
+                            <div class="field"><label asp-for="Input.DisciplineId">Disciplina</label>
+                                <select asp-for="Input.DisciplineId" class="input">@foreach (var d in Model.Disciplines.Where(x => x.IsActive)) { <option value="@d.Id">@d.Name</option> }</select></div>
+                            <div class="field"><label asp-for="Input.TrainerProfileId">Entrenador</label>
+                                <select asp-for="Input.TrainerProfileId" class="input" asp-items="Model.Trainers"><option value="">Sin asignar</option></select></div>
+                        </div>
+                        <div class="form__row">
+                            <div class="field"><label asp-for="Input.DayOfWeek">Día</label>
+                                <select asp-for="Input.DayOfWeek" class="input">@foreach (var d in days) { <option value="@d">@Display.DayName(d)</option> }</select></div>
+                            <div class="field"><label asp-for="Input.StartTime">Hora</label><input asp-for="Input.StartTime" class="input" type="time" /></div>
+                        </div>
+                        <div class="form__row">
+                            <div class="field"><label asp-for="Input.DurationMinutes">Duración (min)</label><input asp-for="Input.DurationMinutes" class="input" type="number" min="15" max="240" step="5" /></div>
+                            <div class="field"><label asp-for="Input.Capacity">Cupo</label><input asp-for="Input.Capacity" class="input" type="number" min="1" max="200" /></div>
+                        </div>
+                        <div class="field"><label asp-for="Input.Location">Lugar (opcional)</label><input asp-for="Input.Location" class="input" placeholder="Área de TRX, parque, etc." /></div>
+                        <div><button class="btn" type="submit"><span class="btn__label">Agregar al horario</span><partial name="_Arrow" /></button></div>
+                    </form>
+                }
+            </section>
+            <section class="card">
+                <h2 class="t-h3" style="margin-bottom:14px">Disciplinas</h2>
+                <ul role="list" class="roster">
+                    @foreach (var d in Model.Disciplines)
+                    {
+                        <li><span><strong>@d.Name</strong>@if (!d.IsActive) { <span class="badge badge--muted">Oculta</span> }</span>
+                            <form method="post" asp-page-handler="ToggleDiscipline" asp-route-id="@d.Id" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(d.IsActive ? "Ocultar" : "Mostrar")</span></button></form></li>
+                    }
+                </ul>
+                <form method="post" asp-page-handler="Discipline" asp-route-date="@Model.Date?.ToString("yyyy-MM-dd")" class="form" style="margin-top:16px">
+                    <div class="form__row">
+                        <div class="field"><label for="dname">Nueva disciplina</label><input id="dname" name="name" class="input" maxlength="60" placeholder="TRX, HIIT, Movilidad…" required /></div>
+                        <div class="field"><label for="ddesc">Descripción</label><input id="ddesc" name="description" class="input" maxlength="300" /></div>
+                    </div>
+                    <div><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Crear disciplina</span></button></div>
+                </form>
+            </section>
+        </div>
+    </div>
+</div>

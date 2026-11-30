@@ -1,0 +1,61 @@
+@page
+@model Tribu360.Web.Pages.Entrenador.IndexModel
+@{ ViewData["Title"] = "Mi agenda"; }
+<partial name="_PageHead" model='new PageHeadModel("Entrenador", "Mi agenda", "Citas de hoy y de los próximos siete días.") { Tabs = PageHeadModel.TrainerTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    @if (Model.Profile is null)
+    {
+        <p class="empty">Tu usuario todavía no tiene perfil de entrenador. Pídeselo a la administración.</p>
+    }
+    else
+    {
+        <div class="kpis">
+            <div class="kpi kpi--dark"><p class="kpi__label">Por confirmar</p><p class="kpi__value">@Model.PendingCount</p><p class="kpi__hint">Solicitudes nuevas de atletas</p></div>
+            <div class="kpi kpi--accent"><p class="kpi__label">Hoy</p><p class="kpi__value">@Model.TodayCount</p><p class="kpi__hint">Citas activas para hoy</p></div>
+            <div class="kpi"><p class="kpi__label">Próximos 7 días</p><p class="kpi__value">@Model.Items.Count</p><p class="kpi__hint">Sin contar canceladas</p></div>
+        </div>
+        @if (Model.Items.Count == 0)
+        {
+            <p class="empty">No tienes citas en los próximos días. Revisa tu <a class="link" asp-page="/Entrenador/Disponibilidad">disponibilidad</a>.</p>
+        }
+        else
+        {
+            <div class="agenda">
+                @foreach (var c in Model.Items)
+                {
+                    <div class="agenda__item">
+                        <p class="agenda__time">@Display.Time(c.Start)<small>@Display.Day(c.Start)</small></p>
+                        <div>
+                            <strong>@c.Athlete.FullName</strong> <span class="badge badge--@c.Status.Tone()">@c.Status.Label()</span>
+                            @if (c.Notes is not null) { <p class="t-small">“@c.Notes”</p> }
+                        </div>
+                        <div class="cluster" style="--gap:8px">
+                            @if (c.Status == AppointmentStatus.Solicitada)
+                            {
+                                <form method="post" asp-page-handler="Status" asp-route-id="@c.Id" asp-route-status="@AppointmentStatus.Confirmada">
+                                    <button class="btn btn--sm" type="submit"><span class="btn__label">Confirmar</span></button>
+                                </form>
+                            }
+                            @if (c.Status == AppointmentStatus.Confirmada && c.Start <= Model.Now)
+                            {
+                                <form method="post" asp-page-handler="Status" asp-route-id="@c.Id" asp-route-status="@AppointmentStatus.Completada">
+                                    <button class="btn btn--sm" type="submit"><span class="btn__label">Completada</span></button>
+                                </form>
+                                <form method="post" asp-page-handler="Status" asp-route-id="@c.Id" asp-route-status="@AppointmentStatus.NoAsistio">
+                                    <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">No asistió</span></button>
+                                </form>
+                            }
+                            @if (c.BlocksSlot)
+                            {
+                                <form method="post" asp-page-handler="Status" asp-route-id="@c.Id" asp-route-status="@AppointmentStatus.Cancelada" data-confirm="¿Cancelar la cita de @c.Athlete.FullName?">
+                                    <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Cancelar</span></button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>

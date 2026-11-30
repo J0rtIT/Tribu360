@@ -1,0 +1,61 @@
+@page
+@model Tribu360.Web.Pages.Personal.JornadaModel
+@{
+    ViewData["Title"] = "Jornada";
+    var tabs = User.IsInRole(Roles.Trainer) ? PageHeadModel.TrainerTabs : PageHeadModel.AdminTabs;
+}
+<partial name="_PageHead" model='new PageHeadModel("Personal", "Mi jornada", "Marca tu entrada y tu salida. La administración aprueba las horas.") { Tabs = tabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="cols-2">
+        <section class="card card--dark clock">
+            <p class="t-eyebrow">@(Model.Open is null ? "Fuera de turno" : $"En turno desde las {Display.Time(Model.Open.ClockIn)}")</p>
+            <p class="clock__time" data-clock="@Model.TimeZone">@Display.Time(Model.Now)</p>
+            @if (Model.Open is null)
+            {
+                <form method="post" asp-page-handler="In" class="form" style="width:100%">
+                    <div class="field"><label for="notes" style="color:inherit">Nota (opcional)</label><input id="notes" name="notes" class="input" maxlength="200" placeholder="Turno de mañana, evento, etc." /></div>
+                    <div><button class="btn btn--light" type="submit"><span class="btn__label">Marcar entrada</span><partial name="_Arrow" /></button></div>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Out">
+                    <button class="btn btn--light" type="submit"><span class="btn__label">Marcar salida</span><partial name="_Arrow" /></button>
+                </form>
+            }
+        </section>
+        <div class="kpis" style="grid-template-columns:1fr">
+            <div class="kpi kpi--accent"><p class="kpi__label">Horas esta semana</p><p class="kpi__value">@Model.WeekHours.ToString("0.##", Display.Es) h</p><p class="kpi__hint">Jornadas cerradas desde el lunes</p></div>
+            <div class="kpi"><p class="kpi__label">Por aprobar</p><p class="kpi__value">@Model.Recent.Count(r => !r.Approved && r.ClockOut != null)</p><p class="kpi__hint">De tus últimos registros</p></div>
+        </div>
+    </div>
+    <section>
+        <h2 class="t-h3" style="margin-bottom:14px">Registros recientes</h2>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="empty">Aún no tienes registros.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Día</th><th>Entrada</th><th>Salida</th><th class="num">Horas</th><th>Estado</th><th>Nota</th></tr></thead>
+                    <tbody>
+                        @foreach (var t in Model.Recent)
+                        {
+                            <tr>
+                                <td style="text-transform:capitalize">@Display.Day(t.ClockIn)</td>
+                                <td>@Display.Time(t.ClockIn)</td>
+                                <td>@(t.ClockOut is { } o ? Display.Time(o) : "En curso")</td>
+                                <td class="num">@t.Hours.ToString("0.00", Display.Es)</td>
+                                <td><span class="badge badge--@(t.ClockOut is null ? "warn" : t.Approved ? "ok" : "muted")">@(t.ClockOut is null ? "Abierta" : t.Approved ? "Aprobada" : "Por aprobar")</span></td>
+                                <td class="t-small">@t.Notes</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

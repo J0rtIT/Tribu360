@@ -1,0 +1,48 @@
+@page
+@model Tribu360.Web.Pages.Admin.PagosModel
+@{ ViewData["Title"] = "Pagos"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Conciliación de pagos", "Compara la referencia con el estado de cuenta y concilia o rechaza.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:22px">
+    <partial name="_Flash" model="Model" />
+    <nav class="cluster" style="--gap:8px" aria-label="Filtro">
+        <a class="badge badge--plain @(Model.Status == PaymentStatus.Pendiente ? "badge--koi" : "")" asp-route-status="Pendiente">Pendientes</a>
+        <a class="badge badge--plain @(Model.Status == PaymentStatus.Conciliado ? "badge--koi" : "")" asp-route-status="Conciliado">Conciliados</a>
+        <a class="badge badge--plain @(Model.Status == PaymentStatus.Rechazado ? "badge--koi" : "")" asp-route-status="Rechazado">Rechazados</a>
+        <a class="badge badge--plain @(Model.Status is null ? "badge--koi" : "")" asp-route-status="">Todos</a>
+    </nav>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">No hay pagos en esta vista.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Atleta</th><th>Fecha</th><th>Concepto</th><th>Método y referencia</th><th class="num">Monto</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                <tbody>
+                    @foreach (var p in Model.Items)
+                    {
+                        <tr>
+                            <td><strong>@p.Athlete.FullName</strong><p class="t-small">@p.Athlete.Email</p></td>
+                            <td>@p.PaidOn.ToString("dd/MM/yyyy")</td>
+                            <td>@p.Concept.Label()</td>
+                            <td>@p.Method.Label()<p class="t-small">@(p.Reference ?? "Sin referencia")</p></td>
+                            <td class="num">@Display.Money(p.Amount, p.Currency)</td>
+                            <td><span class="badge badge--@p.Status.Tone()">@p.Status</span>@if (p.ReviewNote is not null) { <p class="t-small">@p.ReviewNote</p> }</td>
+                            <td>
+                                @if (p.Status == PaymentStatus.Pendiente)
+                                {
+                                    <form method="post" asp-page-handler="Review" asp-route-id="@p.Id" asp-route-status="@Model.Status" class="cluster" style="--gap:6px;justify-content:flex-end">
+                                        <input name="note" class="input" style="min-height:38px;padding:8px 10px;width:150px" maxlength="200" placeholder="Nota o motivo" aria-label="Nota" />
+                                        <button class="btn btn--sm" name="approve" value="true" type="submit"><span class="btn__label">Conciliar</span></button>
+                                        <button class="btn btn--ghost btn--sm" name="approve" value="false" type="submit"><span class="btn__label">Rechazar</span></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

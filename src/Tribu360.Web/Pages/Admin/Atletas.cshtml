@@ -1,0 +1,48 @@
+@page
+@model Tribu360.Web.Pages.Admin.AtletasModel
+@{ ViewData["Title"] = "Atletas"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Atletas", "Plan, solvencia y estado de cada atleta.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:22px">
+    <partial name="_Flash" model="Model" />
+    <form method="get" class="cluster" role="search">
+        <input name="q" value="@Model.Q" class="input" style="max-width:340px" placeholder="Buscar por nombre o correo" aria-label="Buscar atleta" />
+        <button class="btn btn--ghost" type="submit"><span class="btn__label">Buscar</span></button>
+    </form>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">No hay atletas que coincidan.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Atleta</th><th>Solvencia</th><th>Plan y fecha de corte</th><th>Pagos pendientes</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                <tbody>
+                    @foreach (var r in Model.Items)
+                    {
+                        var solvent = r.Membership is not null && r.Membership.PaidThrough >= Model.Today;
+                        <tr>
+                            <td><strong>@r.User.FullName</strong><p class="t-small">@r.User.Email@(r.User.PhoneNumber is null ? "" : $" · {r.User.PhoneNumber}")</p>@if (!r.User.IsActive) { <span class="badge badge--bad">Inactivo</span> }</td>
+                            <td><span class="badge badge--@(r.Membership is null ? "muted" : solvent ? "ok" : "bad")">@(r.Membership is null ? "Sin plan" : solvent ? "Solvente" : "Vencido")</span></td>
+                            <td>
+                                <form method="post" asp-page-handler="Plan" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" class="cluster" style="--gap:6px">
+                                    <select name="planId" class="input" style="min-height:38px;padding:6px 36px 6px 10px;width:auto" aria-label="Plan">
+                                        @foreach (var p in Model.Plans) { <option value="@p.Id" selected="@(r.Membership?.MembershipPlanId == p.Id)">@p.Name</option> }
+                                    </select>
+                                    <input type="date" name="paidThrough" class="input" style="min-height:38px;padding:6px 10px;width:auto" value="@((r.Membership?.PaidThrough ?? Model.Today).ToString("yyyy-MM-dd"))" aria-label="Solvente hasta" />
+                                    <button class="btn btn--sm" type="submit"><span class="btn__label">Guardar</span></button>
+                                </form>
+                            </td>
+                            <td class="num">@r.Pending</td>
+                            <td class="actions">
+                                <form method="post" asp-page-handler="Toggle" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="@(r.User.IsActive ? "¿Desactivar a este atleta?" : "¿Reactivar a este atleta?")">
+                                    <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(r.User.IsActive ? "Desactivar" : "Reactivar")</span></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

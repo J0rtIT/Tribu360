@@ -1,0 +1,42 @@
+@model (List<Tribu360.Web.Pages.Admin.ClasesModel.RosterClass> Roster, DateOnly Date, DateTime Now)
+@if (Model.Roster.Count == 0)
+{
+    <p class="empty">No hay clases este día.</p>
+}
+<div class="grid" style="--min:280px">
+    @foreach (var r in Model.Roster)
+    {
+        var started = Model.Date.ToDateTime(r.Schedule.StartTime) <= Model.Now;
+        <article class="card">
+            <div class="card__head">
+                <div>
+                    <p class="classcard__name">@r.Schedule.Discipline.Name</p>
+                    <h3 class="t-h3">@r.Schedule.StartTime.ToString("h:mm tt", Display.Es).ToLowerInvariant() · @r.Bookings.Count/@r.Schedule.Capacity</h3>
+                    <p class="t-small">@(r.Schedule.TrainerProfile?.User.FullName ?? "Sin entrenador")@(r.Schedule.Location is null ? "" : $" · {r.Schedule.Location}")</p>
+                </div>
+            </div>
+            @if (r.Bookings.Count == 0)
+            {
+                <p class="t-small">Sin reservas.</p>
+            }
+            else
+            {
+                <ul role="list" class="roster">
+                    @foreach (var b in r.Bookings)
+                    {
+                        <li>
+                            <span>@b.Athlete.FullName <span class="badge badge--@b.Status.Tone()">@b.Status.Label()</span></span>
+                            @if (started)
+                            {
+                                <form method="post" asp-page-handler="Attendance" asp-route-bookingId="@b.Id" asp-route-date="@Model.Date.ToString("yyyy-MM-dd")" class="cluster" style="--gap:6px">
+                                    <button class="btn btn--sm" name="attended" value="true" type="submit"><span class="btn__label">Asistió</span></button>
+                                    <button class="btn btn--ghost btn--sm" name="attended" value="false" type="submit"><span class="btn__label">Faltó</span></button>
+                                </form>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </article>
+    }
+</div>

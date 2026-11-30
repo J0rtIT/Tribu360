@@ -1,0 +1,8 @@
+@page
+@model ClasesModel
+@{ ViewData["Title"] = "Horario de clases"; }
+<partial name="_PageHead" model='new PageHeadModel("Disciplinas funcionales", "Horario de clases", "TRX, funcional y más. Ingresa para apartar tu cupo.")' />
+<div class="wrap page-body stack" style="--gap:24px">
+    <partial name="_WeekNav" model="(Model.From, 7, Model.Today)" />
+    <partial name="_ClassWeek" model='new ClassWeekModel(Model.From, Model.Items, ClassWeekMode.Public)' />
+</div>

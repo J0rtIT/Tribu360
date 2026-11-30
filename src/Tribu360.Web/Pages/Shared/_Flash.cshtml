@@ -1,0 +1,5 @@
+@model AppPageModel
+@if (!string.IsNullOrEmpty(Model.FlashMessage))
+{
+    <div class="alert @(Model.FlashOk ? "alert--ok" : "alert--bad")" role="status">@Model.FlashMessage</div>
+}

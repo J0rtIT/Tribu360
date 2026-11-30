@@ -1,0 +1,33 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.RegistroModel
+@{ ViewData["Title"] = "Crear cuenta"; }
+<section class="auth">
+    <div class="auth__art">
+        <span class="hero__glow hero__glow--2" aria-hidden="true"></span>
+        <img src="~/img/brand/evolution360-badge.png" alt="Sello Evolution 360 Trainer" width="320" height="320" />
+    </div>
+    <div class="auth__panel">
+        <div class="auth__box">
+            <div class="stack" style="--gap:8px">
+                <p class="t-eyebrow t-eyebrow--koi">Únete a la tribu</p>
+                <h1 class="t-h1">Crea tu cuenta de atleta</h1>
+            </div>
+            <form method="post" class="form">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="field"><label asp-for="Input.FullName"></label><input asp-for="Input.FullName" class="input" autocomplete="name" /><span asp-validation-for="Input.FullName" class="field-validation-error"></span></div>
+                <div class="field"><label asp-for="Input.Email"></label><input asp-for="Input.Email" class="input" autocomplete="email" /><span asp-validation-for="Input.Email" class="field-validation-error"></span></div>
+                <div class="field"><label asp-for="Input.Phone"></label><input asp-for="Input.Phone" class="input" autocomplete="tel" placeholder="0414 000 0000" /><span asp-validation-for="Input.Phone" class="field-validation-error"></span></div>
+                <div class="field"><label asp-for="Input.BirthDate"></label><input asp-for="Input.BirthDate" class="input" type="date" /><span asp-validation-for="Input.BirthDate" class="field-validation-error"></span></div>
+                <label class="check"><input asp-for="Input.ShowBirthday" /> Mostrar mi cumpleaños (día y mes) en la comunidad</label>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Password"></label><input asp-for="Input.Password" class="input" autocomplete="new-password" /><span asp-validation-for="Input.Password" class="field-validation-error"></span></div>
+                    <div class="field"><label asp-for="Input.Confirm"></label><input asp-for="Input.Confirm" class="input" autocomplete="new-password" /><span asp-validation-for="Input.Confirm" class="field-validation-error"></span></div>
+                </div>
+                <label class="check"><input asp-for="Input.AcceptsPrivacy" /> Acepto el uso de mis datos según la <a class="link" asp-page="/Privacidad">política de privacidad</a></label>
+                <span asp-validation-for="Input.AcceptsPrivacy" class="field-validation-error"></span>
+                <button class="btn btn--block" type="submit"><span class="btn__label">Crear cuenta</span><partial name="_Arrow" /></button>
+            </form>
+            <p class="t-small">¿Ya tienes cuenta? <a class="link" asp-page="/Cuenta/Ingresar">Ingresa</a></p>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,52 @@
+@page
+@model ComunidadModel
+@{ ViewData["Title"] = "Comunidad"; }
+<partial name="_PageHead" model='new PageHeadModel("Intranet", "Comunidad", "Anuncios de la administración, cumpleaños del mes y próximos eventos.")' />
+<div class="wrap page-body">
+    <div class="cols-2">
+        <section class="stack" style="--gap:14px">
+            <h2 class="t-h3">Anuncios</h2>
+            @if (Model.Announcements.Count == 0) { <p class="empty">Sin anuncios por ahora.</p> }
+            @foreach (var a in Model.Announcements)
+            {
+                <article class="post @(a.IsPinned ? "pinned" : "")">
+                    <span class="post__date">@(a.IsPinned ? "Fijado · " : "")@Display.Day(a.PublishedAt)</span>
+                    <h3 class="t-h3">@a.Title</h3>
+                    <p class="t-small">@a.Summary</p>
+                    @if (!string.IsNullOrWhiteSpace(a.Body)) { <p>@a.Body</p> }
+                </article>
+            }
+        </section>
+        <div class="stack" style="--gap:20px">
+            <section class="card">
+                <h2 class="t-h3" style="margin-bottom:14px">Cumpleaños de @Model.Today.ToString("MMMM", Display.Es)</h2>
+                @if (Model.Birthdays.Count == 0)
+                {
+                    <p class="t-small">Nadie cumple años este mes, o no lo ha compartido.</p>
+                }
+                else
+                {
+                    <ul role="list" class="stack" style="--gap:12px">
+                        @foreach (var b in Model.Birthdays)
+                        {
+                            <li class="bday">
+                                <span class="bday__date">@b.Date.Day<small>@b.Date.ToString("MMM", Display.Es)</small></span>
+                                <span><strong>@b.Name</strong>@if (b.IsToday) { <span class="badge badge--koi">¡Hoy!</span> }</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+            <section class="card card--paper">
+                <h2 class="t-h3" style="margin-bottom:14px">Próximos eventos</h2>
+                @if (Model.Events.Count == 0) { <p class="t-small">No hay eventos programados.</p> }
+                <ul role="list" class="stack" style="--gap:12px">
+                    @foreach (var e in Model.Events)
+                    {
+                        <li><strong>@e.Title</strong><p class="t-small" style="text-transform:capitalize">@Display.Day(e.EventDate!.Value), @Display.Time(e.EventDate.Value)@(e.Location is null ? "" : $" · {e.Location}")</p></li>
+                    }
+                </ul>
+            </section>
+        </div>
+    </div>
+</div>

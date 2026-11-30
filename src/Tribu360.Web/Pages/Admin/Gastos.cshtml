@@ -1,0 +1,49 @@
+@page
+@model Tribu360.Web.Pages.Admin.GastosModel
+@{ ViewData["Title"] = "Gastos"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Gastos", "Registra los egresos para ver el resultado neto de cada mes.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="cols-2">
+        <section>
+            <h2 class="t-h3" style="margin-bottom:14px">Últimos tres meses</h2>
+            @if (Model.Items.Count == 0)
+            {
+                <p class="empty">Sin gastos registrados.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th class="num">Monto</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var e in Model.Items)
+                            {
+                                <tr>
+                                    <td>@e.Date.ToString("dd/MM/yyyy")</td><td>@e.Category.Label()</td><td>@e.Description</td>
+                                    <td class="num">@Display.Money(e.Amount, e.Currency)</td>
+                                    <td class="actions"><form method="post" asp-page-handler="Delete" asp-route-id="@e.Id" data-confirm="¿Eliminar este gasto?"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Quitar</span></button></form></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section class="card card--paper">
+            <h2 class="t-h3" style="margin-bottom:18px">Nuevo gasto</h2>
+            <form method="post" class="form">
+                <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+                <div class="field"><label asp-for="Input.Category">Categoría</label>
+                    <select asp-for="Input.Category" class="input">@foreach (var c in Enum.GetValues<ExpenseCategory>()) { <option value="@c">@c.Label()</option> }</select></div>
+                <div class="field"><label asp-for="Input.Description">Descripción</label><input asp-for="Input.Description" class="input" /></div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Amount">Monto</label><input asp-for="Input.Amount" class="input" type="number" step="0.01" min="0.01" /></div>
+                    <div class="field"><label asp-for="Input.Currency">Moneda</label><select asp-for="Input.Currency" class="input" asp-items="Html.GetEnumSelectList<Currency>()"></select></div>
+                </div>
+                <div class="field"><label asp-for="Input.Date">Fecha</label><input asp-for="Input.Date" class="input" type="date" /></div>
+                <div><button class="btn" type="submit"><span class="btn__label">Registrar gasto</span><partial name="_Arrow" /></button></div>
+            </form>
+        </section>
+    </div>
+</div>

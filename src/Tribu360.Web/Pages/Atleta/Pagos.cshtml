@@ -1,0 +1,62 @@
+@page
+@model Tribu360.Web.Pages.Atleta.PagosModel
+@{ ViewData["Title"] = "Pagos"; }
+<partial name="_PageHead" model='new PageHeadModel("Atleta", "Pagos", "Reporta tu pago con la referencia. Queda pendiente hasta que la administración lo concilie.") { Tabs = PageHeadModel.AthleteTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="cols-2">
+        <section class="card">
+            <h2 class="t-h3" style="margin-bottom:18px">Historial</h2>
+            @if (Model.History.Count == 0)
+            {
+                <p class="empty">Aún no has reportado pagos.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th class="num">Monto</th><th>Estado</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.History)
+                            {
+                                <tr>
+                                    <td>@p.PaidOn.ToString("dd/MM/yyyy")</td>
+                                    <td>@p.Concept.Label()</td>
+                                    <td>@p.Method.Label()@if (p.Reference is not null) { <span class="t-small"> · @p.Reference</span> }</td>
+                                    <td class="num">@Display.Money(p.Amount, p.Currency)</td>
+                                    <td><span class="badge badge--@p.Status.Tone()">@p.Status</span>@if (p.ReviewNote is not null) { <p class="t-small">@p.ReviewNote</p> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section class="card card--paper">
+            <h2 class="t-h3" style="margin-bottom:18px">Reportar un pago</h2>
+            <form method="post" class="form">
+                <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Amount"></label><input asp-for="Input.Amount" class="input" type="number" step="0.01" min="0.01" inputmode="decimal" /></div>
+                    <div class="field"><label asp-for="Input.Currency">Moneda</label><select asp-for="Input.Currency" class="input" asp-items="Html.GetEnumSelectList<Currency>()"></select></div>
+                </div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Concept">Concepto</label>
+                        <select asp-for="Input.Concept" class="input">
+                            @foreach (var c in Enum.GetValues<PaymentConcept>()) { <option value="@c">@c.Label()</option> }
+                        </select></div>
+                    <div class="field"><label asp-for="Input.Method">Método</label>
+                        <select asp-for="Input.Method" class="input">
+                            @foreach (var m in Enum.GetValues<PaymentMethod>()) { <option value="@m">@m.Label()</option> }
+                        </select></div>
+                </div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Reference"></label><input asp-for="Input.Reference" class="input" placeholder="Últimos dígitos" /></div>
+                    <div class="field"><label asp-for="Input.PaidOn"></label><input asp-for="Input.PaidOn" class="input" type="date" /></div>
+                </div>
+                <p class="t-small">La referencia es obligatoria salvo en efectivo.</p>
+                <div><button class="btn" type="submit"><span class="btn__label">Reportar pago</span><partial name="_Arrow" /></button></div>
+            </form>
+        </section>
+    </div>
+</div>

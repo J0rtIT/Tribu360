@@ -1,0 +1,12 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = Model.Code == 404 ? "Página no encontrada" : "Algo salió mal";
+}
+<section class="wrap status-page">
+    <p class="t-display">@Model.Code</p>
+    <h1 class="t-h2">@(Model.Code == 404 ? "Esta página no existe" : "No pudimos completar la solicitud")</h1>
+    <p class="t-lead">@(Model.Code == 404 ? "Revisa la dirección o vuelve al inicio." : "Intenta de nuevo en unos minutos.")</p>
+    @if (Model.Code >= 500) { <p class="t-small">Referencia: <code>@Model.RequestId</code></p> }
+    <a class="btn" asp-page="/Index"><span class="btn__label">Volver al inicio</span><partial name="_Arrow" /></a>
+</section>

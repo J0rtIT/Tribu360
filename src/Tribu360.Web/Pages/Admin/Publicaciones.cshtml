@@ -1,0 +1,51 @@
+@page
+@model Tribu360.Web.Pages.Admin.PublicacionesModel
+@{ ViewData["Title"] = "Publicaciones"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Publicaciones", "Noticias, eventos y logros del portal público.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="cols-2">
+        <section>
+            <h2 class="t-h3" style="margin-bottom:14px">Publicadas</h2>
+            @if (Model.Items.Count == 0) { <p class="empty">Sin publicaciones.</p> }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Tipo</th><th>Título</th><th>Fecha</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Items)
+                            {
+                                <tr>
+                                    <td>@p.Kind</td><td><strong>@p.Title</strong><p class="t-small">@p.Summary</p>@if (p.IsPinned) { <span class="badge badge--koi">Fijada</span> }</td>
+                                    <td>@((p.EventDate ?? p.PublishedAt).ToString("dd/MM/yyyy"))</td>
+                                    <td><span class="badge badge--@(p.IsPublished ? "ok" : "muted")">@(p.IsPublished ? "Visible" : "Oculta")</span></td>
+                                    <td class="actions">
+                                        <form method="post" asp-page-handler="Pin" asp-route-id="@p.Id"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(p.IsPinned ? "Desfijar" : "Fijar")</span></button></form>
+                                        <form method="post" asp-page-handler="Toggle" asp-route-id="@p.Id"><button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(p.IsPublished ? "Ocultar" : "Mostrar")</span></button></form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section class="card card--paper">
+            <h2 class="t-h3" style="margin-bottom:18px">Nueva publicación</h2>
+            <form method="post" class="form">
+                <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+                <div class="field"><label asp-for="Input.Kind">Tipo</label><select asp-for="Input.Kind" class="input" asp-items="Html.GetEnumSelectList<PostKind>()"></select></div>
+                <div class="field"><label asp-for="Input.Title">Título</label><input asp-for="Input.Title" class="input" /></div>
+                <div class="field"><label asp-for="Input.Summary">Resumen</label><textarea asp-for="Input.Summary" class="input" maxlength="280"></textarea></div>
+                <div class="field"><label asp-for="Input.Body">Detalle (opcional)</label><textarea asp-for="Input.Body" class="input"></textarea></div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.EventDate">Fecha del evento</label><input asp-for="Input.EventDate" class="input" type="datetime-local" /></div>
+                    <div class="field"><label asp-for="Input.Location">Lugar</label><input asp-for="Input.Location" class="input" /></div>
+                </div>
+                <label class="check"><input asp-for="Input.IsPinned" /> Fijar arriba (anuncios importantes)</label>
+                <div><button class="btn" type="submit"><span class="btn__label">Publicar</span><partial name="_Arrow" /></button></div>
+            </form>
+        </section>
+    </div>
+</div>

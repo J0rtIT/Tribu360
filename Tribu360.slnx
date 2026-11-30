@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tribu360.Web/Tribu360.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tribu360.Tests/Tribu360.Tests.csproj" />
+  </Folder>
+</Solution>

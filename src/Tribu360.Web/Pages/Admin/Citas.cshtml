@@ -1,0 +1,45 @@
+@page
+@model Tribu360.Web.Pages.Admin.CitasModel
+@{ ViewData["Title"] = "Citas"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Citas", "Agenda de todos los entrenadores para los próximos 14 días.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:24px">
+    <form method="get" class="card form">
+        <div class="form__row">
+            <div class="field"><label for="trainerId">Entrenador</label>
+                <select id="trainerId" name="trainerId" class="input"><option value="">Todos</option>
+                    @foreach (var t in Model.Trainers) { <option value="@t.Value" selected="@(t.Value == Model.TrainerId?.ToString())">@t.Text</option> }
+                </select></div>
+            <div class="field"><label for="from">Desde</label><input id="from" name="from" type="date" class="input" value="@Model.From?.ToString("yyyy-MM-dd")" /></div>
+            <div class="field" style="align-self:end"><button class="btn btn--ghost" type="submit"><span class="btn__label">Filtrar</span></button></div>
+        </div>
+    </form>
+    <div class="cluster" style="--gap:8px">
+        @foreach (var s in Enum.GetValues<AppointmentStatus>())
+        {
+            <span class="badge badge--@s.Tone()">@s.Label(): @(Model.Counts.GetValueOrDefault(s))</span>
+        }
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">No hay citas en este período.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Día</th><th>Hora</th><th>Entrenador</th><th>Atleta</th><th>Estado</th><th>Nota</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        <tr>
+                            <td style="text-transform:capitalize">@Display.Day(c.Start)</td><td>@Display.Time(c.Start)</td>
+                            <td>@c.TrainerProfile.User.FullName</td><td>@c.Athlete.FullName</td>
+                            <td><span class="badge badge--@c.Status.Tone()">@c.Status.Label()</span></td>
+                            <td class="t-small">@(c.CancelReason ?? c.Notes)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,51 @@
+@page
+@model EntrenadoresModel
+@{
+    ViewData["Title"] = "Entrenadores";
+    var week = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+}
+<partial name="_PageHead" model='new PageHeadModel("Disponibilidad", "Entrenadores", "Días en que atiende cada entrenador y su próximo horario libre.")' />
+<div class="wrap page-body">
+    @if (Model.Trainers.Count == 0)
+    {
+        <p class="empty">Todavía no hay entrenadores con agenda abierta.</p>
+    }
+    <div class="grid" style="--min:300px">
+        @foreach (var c in Model.Trainers)
+        {
+            var initials = string.Concat(c.Trainer.User.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0]));
+            <article class="card trainer reveal">
+                <div class="cluster">
+                    <span class="avatar">@initials</span>
+                    <div>
+                        <h2 class="t-h3">@c.Trainer.User.FullName</h2>
+                        <p class="t-small">@c.Trainer.Specialty · sesiones de @c.Trainer.SessionMinutes min</p>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(c.Trainer.Bio)) { <p class="t-small">@c.Trainer.Bio</p> }
+                <div class="week" aria-label="Días de atención">
+                    @foreach (var d in week)
+                    {
+                        var on = c.Days.Contains(d);
+                        <span class="week__day @(on ? "week__day--on" : "")"><b>@Display.DayName(d)[..2]</b>@(on ? "Sí" : "—")</span>
+                    }
+                </div>
+                <hr class="divider" />
+                <div class="split" style="align-items:center">
+                    <div>
+                        <p class="t-eyebrow">Próximo horario libre</p>
+                        @if (c.Next is { } n)
+                        {
+                            <p class="t-h3" style="text-transform:capitalize">@Display.Day(n.Start), @Display.Time(n.Start)</p>
+                        }
+                        else
+                        {
+                            <p class="t-small">Sin cupos en los próximos 7 días</p>
+                        }
+                    </div>
+                    <a class="btn btn--sm" asp-page="/Atleta/Agendar" asp-route-trainerId="@c.Trainer.Id" asp-route-date="@(c.Next is { } nx ? DateOnly.FromDateTime(nx.Start).ToString("yyyy-MM-dd") : null)"><span class="btn__label">Agendar</span><partial name="_Arrow" /></a>
+                </div>
+            </article>
+        }
+    </div>
+</div>
