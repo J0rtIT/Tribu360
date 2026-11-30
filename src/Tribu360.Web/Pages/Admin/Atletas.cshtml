@@ -4,10 +4,14 @@
 <partial name="_PageHead" model='new PageHeadModel("Administración", "Atletas", "Plan, solvencia y estado de cada atleta.") { Tabs = PageHeadModel.AdminTabs }' />
 <div class="wrap page-body stack" style="--gap:22px">
     <partial name="_Flash" model="Model" />
-    <form method="get" class="cluster" role="search">
-        <input name="q" value="@Model.Q" class="input" style="max-width:340px" placeholder="Buscar por nombre o correo" aria-label="Buscar atleta" />
-        <button class="btn btn--ghost" type="submit"><span class="btn__label">Buscar</span></button>
-    </form>
+    @if (Model.Delivered is { } d) { <partial name="_AccessLink" model="d" /> }
+    <div class="split">
+        <form method="get" class="cluster" role="search">
+            <input name="q" value="@Model.Q" class="input" style="max-width:340px" placeholder="Buscar por nombre o correo" aria-label="Buscar atleta" />
+            <button class="btn btn--ghost" type="submit"><span class="btn__label">Buscar</span></button>
+        </form>
+        <a class="btn" asp-page="/Admin/AtletasAlta"><span class="btn__label">Agregar atletas</span><partial name="_Arrow" /></a>
+    </div>
     @if (Model.Items.Count == 0)
     {
         <p class="empty">No hay atletas que coincidan.</p>
@@ -35,6 +39,19 @@
                             </td>
                             <td class="num">@r.Pending</td>
                             <td class="actions">
+                                @if (r.User.PasswordHash is null)
+                                {
+                                    <form method="post" asp-page-handler="Acceso" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q">
+                                        <button class="btn btn--ghost btn--sm" type="submit" title="Aún no tiene contraseña: reenvía la invitación para crearla"><span class="btn__label">Reenviar invitación</span></button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Reset" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="¿Restablecer la contraseña de @r.User.FullName? Recibirá por correo una contraseña temporal y su contraseña actual dejará de funcionar.">
+                                        <button class="btn btn--ghost btn--sm" type="submit" disabled="@(!Model.EmailEnabled)"
+                                                title="@(Model.EmailEnabled ? "Genera una contraseña temporal y la envía a su correo" : "Requiere configurar el correo SMTP")"><span class="btn__label">Restablecer contraseña</span></button>
+                                    </form>
+                                }
                                 <form method="post" asp-page-handler="Toggle" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="@(r.User.IsActive ? "¿Desactivar a este atleta?" : "¿Reactivar a este atleta?")">
                                     <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(r.User.IsActive ? "Desactivar" : "Reactivar")</span></button>
                                 </form>

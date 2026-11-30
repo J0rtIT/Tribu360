@@ -20,6 +20,9 @@ public class ApplicationUser : IdentityUser
     /// <summary>El atleta acepta que su cumpleaños (día y mes) aparezca en la comunidad.</summary>
     public bool ShowBirthday { get; set; }
 
+    /// <summary>La contraseña la generó el sistema (restablecida por la administración): debe cambiarla al ingresar.</summary>
+    public bool MustChangePassword { get; set; }
+
     public TrainerProfile? TrainerProfile { get; set; }
 }
 
@@ -101,6 +104,10 @@ public class MembershipPlan
 {
     public int Id { get; set; }
 
+    /// <summary>Clave estable del plan en la configuración (Plans:Items:N:Key). No cambia aunque cambie el nombre o el precio.</summary>
+    [MaxLength(40)]
+    public string Key { get; set; } = string.Empty;
+
     [MaxLength(60)]
     public string Name { get; set; } = string.Empty;
 
@@ -160,6 +167,12 @@ public class Payment
 
     [MaxLength(200)]
     public string? ReviewNote { get; set; }
+
+    /// <summary>Bolívares por dólar usados al conciliar (tasa vigente en <see cref="PaidOn"/>).</summary>
+    public decimal? RateVesPerUsd { get; set; }
+
+    /// <summary>Equivalente en dólares fijado al conciliar; base del resumen consolidado.</summary>
+    public decimal? AmountUsd { get; set; }
 
     public DateTime CreatedAt { get; set; }
 }
@@ -288,4 +301,44 @@ public class ClassBooking
 
     public BookingStatus Status { get; set; } = BookingStatus.Reservada;
     public DateTime CreatedAt { get; set; }
+}
+
+/// <summary>
+/// Tasa oficial de bolívares por dólar de un día. Se aplica desde esa fecha hasta que se registre otra,
+/// así un fin de semana usa la tasa del viernes.
+/// </summary>
+public class ExchangeRate
+{
+    public int Id { get; set; }
+    public DateOnly Date { get; set; }
+    public decimal VesPerUsd { get; set; }
+
+    [MaxLength(40)]
+    public string Source { get; set; } = "BCV";
+
+    [MaxLength(450)]
+    public string RecordedById { get; set; } = string.Empty;
+    public DateTime RecordedAt { get; set; }
+}
+
+/// <summary>Aviso dentro del portal para un usuario.</summary>
+public class Notification
+{
+    public int Id { get; set; }
+
+    [MaxLength(450)]
+    public string UserId { get; set; } = string.Empty;
+
+    [MaxLength(120)]
+    public string Title { get; set; } = string.Empty;
+
+    [MaxLength(400)]
+    public string? Body { get; set; }
+
+    /// <summary>Ruta local a la que lleva el aviso (siempre empieza con "/").</summary>
+    [MaxLength(200)]
+    public string? Link { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+    public DateTime? ReadAt { get; set; }
 }

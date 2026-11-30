@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Tribu360.Web.Data;
@@ -7,8 +8,11 @@ using Tribu360.Web.Services;
 
 namespace Tribu360.Web.Pages.Admin;
 
-public class AtletasModel(AppDbContext db, IBusinessClock clock) : AppPageModel
+public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<ApplicationUser> users, AthleteOnboardingService onboarding, IEmailSender email) : AppPageModel
 {
+    public bool EmailEnabled => email.IsConfigured;
+    public (string Name, AccessLink Access, int Days)? Delivered { get; private set; }
+
     public record Row(ApplicationUser User, Membership? Membership, int Pending);
 
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
@@ -16,13 +20,45 @@ public class AtletasModel(AppDbContext db, IBusinessClock clock) : AppPageModel
     public List<MembershipPlan> Plans { get; private set; } = [];
     public DateOnly Today { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken ct)
+    public Task OnGetAsync(CancellationToken ct) => LoadAsync(ct);
+
+    /// <summary>Reenvía la invitación a un atleta que aún no creó su contraseña (muestra el enlace si no salió por correo).</summary>
+    public async Task<IActionResult> OnPostAccesoAsync(string userId, CancellationToken ct)
+    {
+        var u = await users.FindByIdAsync(userId);
+        if (u is null || !await users.IsInRoleAsync(u, Roles.Athlete)) return NotFound();
+        if (!u.IsActive) { Flash("Reactiva al atleta antes de enviarle un enlace.", false); return RedirectToPage(new { Q }); }
+
+        if (await users.HasPasswordAsync(u))
+        {
+            Flash("Ese atleta ya tiene contraseña: usa «Restablecer contraseña».", false);
+            return RedirectToPage(new { Q });
+        }
+
+        Delivered = (u.FullName, await onboarding.DeliverAccessLinkAsync(u, this.PasswordLinks(), invitation: true, ct), onboarding.LinkValidDays);
+        Response.Headers.CacheControl = "no-store";
+        await LoadAsync(ct);
+        return Page();
+    }
+
+    /// <summary>Genera una contraseña temporal y la envía por SMTP al atleta; la administración no la ve.</summary>
+    public async Task<IActionResult> OnPostResetAsync(string userId, CancellationToken ct)
+    {
+        var u = await users.FindByIdAsync(userId);
+        if (u is null || !await users.IsInRoleAsync(u, Roles.Athlete)) return NotFound();
+
+        var login = Url.Page("/Cuenta/Ingresar", pageHandler: null, values: null, protocol: Request.Scheme)!;
+        var r = await onboarding.ResetPasswordByAdminAsync(u.Id, login, ct);
+        Flash(r.Succeeded ? $"Enviamos a {u.FullName} ({u.Email}) una contraseña temporal. Deberá cambiarla al ingresar." : r.Error!, r.Succeeded);
+        return RedirectToPage(new { Q });
+    }
+
+    private async Task LoadAsync(CancellationToken ct)
     {
         Today = clock.Today;
         Plans = await db.MembershipPlans.AsNoTracking().Where(p => p.IsActive).OrderBy(p => p.Name).ToListAsync(ct);
 
-        var athleteIds = from ur in db.UserRoles join r in db.Roles on ur.RoleId equals r.Id where r.Name == Roles.Athlete select ur.UserId;
-        var users = db.Users.AsNoTracking().Where(u => athleteIds.Contains(u.Id));
+        var users = db.UsersInRole(Roles.Athlete).AsNoTracking();
         if (!string.IsNullOrWhiteSpace(Q))
         {
             var term = Q.Trim();
@@ -41,7 +77,11 @@ public class AtletasModel(AppDbContext db, IBusinessClock clock) : AppPageModel
 
     public async Task<IActionResult> OnPostPlanAsync(string userId, int planId, DateOnly paidThrough, CancellationToken ct)
     {
-        if (!await db.MembershipPlans.AnyAsync(p => p.Id == planId, ct)) return NotFound();
+        if (!await db.MembershipPlans.AnyAsync(p => p.Id == planId && p.IsActive, ct))
+        {
+            Flash("Ese plan no está activo. Revisa la sección Plans de la configuración.", false);
+            return RedirectToPage(new { Q });
+        }
         var m = await db.Memberships.Where(x => x.AthleteId == userId).OrderByDescending(x => x.PaidThrough).FirstOrDefaultAsync(ct);
         if (m is null)
             db.Memberships.Add(new Membership { AthleteId = userId, MembershipPlanId = planId, StartDate = clock.Today, PaidThrough = paidThrough });

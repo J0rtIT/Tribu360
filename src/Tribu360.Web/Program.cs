@@ -1,4 +1,6 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using Tribu360.Web.Data;
 using Tribu360.Web.Domain;
@@ -7,8 +9,7 @@ using Tribu360.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=tribu360.db"));
+builder.Services.AddTribuDatabase(builder.Configuration, builder.Environment);
 
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(o =>
@@ -21,7 +22,27 @@ builder.Services
         o.SignIn.RequireConfirmedAccount = false;
     })
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
+
+// Los enlaces de invitación y de restablecimiento vencen a los 3 días.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromDays(3));
+
+builder.Services.AddOptions<EmailOptions>().Bind(builder.Configuration.GetSection(EmailOptions.Section)).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
+builder.Services.AddSingleton<IEmailSender, EmailSender>();
+
+// Límite por IP para los formularios que envían correo o validan enlaces. Solo cuentan los envíos (POST):
+// abrir o recargar la página no consume intentos.
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy(RateLimits.Account, http => HttpMethods.IsPost(http.Request.Method)
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = RateLimits.AccountPermits, Window = RateLimits.AccountWindow, QueueLimit = 0 })
+        : RateLimitPartition.GetNoLimiter("lectura"));
+});
 
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -49,6 +70,8 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizeFolder("/Atleta", Policies.AthleteOnly);
     o.Conventions.AuthorizePage("/Personal/Jornada", Policies.Staff);
     o.Conventions.AuthorizePage("/Comunidad");
+    o.Conventions.AuthorizePage("/Notificaciones");
+    o.Conventions.AuthorizePage("/Cuenta/CambiarClave");
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -56,8 +79,16 @@ builder.Services.AddSingleton<IBusinessClock, BusinessClock>();
 builder.Services.Configure<SchedulingOptions>(builder.Configuration.GetSection("Scheduling"));
 builder.Services.AddScoped<SchedulingService>();
 builder.Services.AddScoped<FinanceService>();
+builder.Services.AddOptions<ExchangeRateOptions>().Bind(builder.Configuration.GetSection(ExchangeRateOptions.Section)).ValidateDataAnnotations().ValidateOnStart();
+builder.Services.AddScoped<ExchangeRateService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<TimeTrackingService>();
 builder.Services.Configure<BookingOptions>(builder.Configuration.GetSection("Booking"));
+builder.Services.AddOptions<PlansOptions>().Bind(builder.Configuration.GetSection(PlansOptions.Section)).ValidateOnStart();
+builder.Services.AddSingleton<IValidateOptions<PlansOptions>, PlansOptionsValidator>();
+builder.Services.AddScoped<AthleteOnboardingService>();
+builder.Services.AddScoped<PlanCatalog>();
+builder.Services.AddHostedService<PlanCatalogWatcher>();
 builder.Services.AddScoped<ClassBookingService>();
 
 var app = builder.Build();
@@ -73,7 +104,9 @@ app.UseSecurityHeaders();
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
+app.UsePasswordChangeEnforcement();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();

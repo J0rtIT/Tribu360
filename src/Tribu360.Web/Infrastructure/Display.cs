@@ -15,6 +15,11 @@ public static class Display
         return currency == Currency.VES ? $"{sign}Bs. {value}" : $"{sign}${value}";
     }
 
+    /// <summary>Precio en dólares con su equivalente en bolívares a la tasa indicada, para mostrar debajo del precio.</summary>
+    public static string? VesEquivalent(decimal amount, Currency currency, Services.RateQuote? rate) =>
+        currency != Currency.USD || rate is null ? null
+        : $"≈ {Money(decimal.Round(amount * rate.VesPerUsd, 2), Currency.VES)} a tasa {rate.Source} del {rate.Date:dd/MM}";
+
     public static string Day(DateOnly d) => d.ToString("ddd d MMM", Es);
     public static string Day(DateTime d) => d.ToString("ddd d MMM", Es);
     public static string Time(DateTime d) => d.ToString("h:mm tt", Es).ToLowerInvariant();

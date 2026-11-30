@@ -1,0 +1,38 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.CambiarClaveModel
+@{ ViewData["Title"] = "Cambiar contraseña"; }
+<partial name="_PageHead" model='new PageHeadModel("Tu cuenta", "Cambiar contraseña") { Tabs = Model.Required ? [] : [("Avisos", "/Notificaciones"), ("Cambiar contraseña", "/Cuenta/CambiarClave")] }' />
+<div class="wrap page-body" style="max-width:560px">
+    @if (Model.Done)
+    {
+        <div class="alert alert--ok" role="status">Listo, tu contraseña nueva quedó guardada.</div>
+        <p style="margin-top:18px"><a class="btn" asp-page="/Index"><span class="btn__label">Continuar</span><partial name="_Arrow" /></a></p>
+    }
+    else
+    {
+        @if (Model.Required)
+        {
+            <div class="alert" role="status" style="margin-bottom:18px">La administración restableció tu contraseña. Escribe la contraseña temporal que te llegó por correo y elige una nueva para continuar.</div>
+        }
+        <form method="post" class="form card card--paper">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+            <div class="field">
+                <label asp-for="Input.Current"></label>
+                <input asp-for="Input.Current" class="input" autocomplete="current-password" />
+                <span asp-validation-for="Input.Current" class="field-validation-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Password"></label>
+                <input asp-for="Input.Password" class="input" autocomplete="new-password" />
+                <span asp-validation-for="Input.Password" class="field-validation-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.Confirm"></label>
+                <input asp-for="Input.Confirm" class="input" autocomplete="new-password" />
+                <span asp-validation-for="Input.Confirm" class="field-validation-error"></span>
+            </div>
+            <p class="t-small">Mínimo 10 caracteres, con mayúscula, minúscula y número.</p>
+            <div><button class="btn" type="submit"><span class="btn__label">Guardar contraseña</span><partial name="_Arrow" /></button></div>
+        </form>
+    }
+</div>

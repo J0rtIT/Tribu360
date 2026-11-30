@@ -6,7 +6,7 @@ public record PageHeadModel(string Eyebrow, string Title, string? Lead = null)
 
     public static readonly List<(string, string)> AdminTabs =
     [
-        ("Panel", "/Admin/Index"), ("Clases", "/Admin/Clases"), ("Pagos", "/Admin/Pagos"), ("Gastos", "/Admin/Gastos"),
+        ("Panel", "/Admin/Index"), ("Clases", "/Admin/Clases"), ("Pagos", "/Admin/Pagos"), ("Gastos", "/Admin/Gastos"), ("Tasa", "/Admin/Tasa"), ("Planes", "/Admin/Planes"),
         ("Personal", "/Admin/Personal"), ("Citas", "/Admin/Citas"), ("Atletas", "/Admin/Atletas"),
         ("Entrenadores", "/Admin/Entrenadores"), ("Publicaciones", "/Admin/Publicaciones")
     ];

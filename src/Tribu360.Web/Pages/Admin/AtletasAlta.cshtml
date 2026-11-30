@@ -1,0 +1,81 @@
+@page
+@model Tribu360.Web.Pages.Admin.AtletasAltaModel
+@{ ViewData["Title"] = "Agregar atletas"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Agregar atletas", "Da de alta a un atleta o importa varios desde un CSV. Cada uno recibe un enlace para crear su contraseña.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <p><a class="link" asp-page="/Admin/Atletas">← Volver a la lista de atletas</a></p>
+    @if (!Model.EmailEnabled)
+    {
+        <div class="alert" role="note">El envío de correo no está configurado (sección Email de appsettings). Al crear cada cuenta verás un enlace de acceso para compartirlo por otra vía.</div>
+    }
+    @if (Model.CreatedName is not null)
+    {
+        <div class="alert alert--ok" role="status">Cuenta de @Model.CreatedName creada.</div>
+        @if (Model.Access is not null) { <partial name="_AccessLink" model="(Model.CreatedName, Model.Access, Model.LinkDays)" /> }
+    }
+    <div class="cols-2">
+        <section class="card card--paper">
+            <h2 class="t-h3" style="margin-bottom:18px">Alta individual</h2>
+            <form method="post" asp-page-handler="Crear" class="form">
+                <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+                <div class="field"><label asp-for="Input.FullName"></label><input asp-for="Input.FullName" class="input" autocomplete="off" /></div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Email"></label><input asp-for="Input.Email" class="input" autocomplete="off" /></div>
+                    <div class="field"><label asp-for="Input.Phone"></label><input asp-for="Input.Phone" class="input" autocomplete="off" /></div>
+                </div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.PlanKey"></label>
+                        <select asp-for="Input.PlanKey" class="input">
+                            <option value="">Sin plan por ahora</option>
+                            @foreach (var p in Model.Plans) { <option value="@p.Key">@p.Name · @Display.Money(p.MonthlyFee, p.Currency)</option> }
+                        </select></div>
+                    <div class="field"><label asp-for="Input.PaidThrough"></label><input asp-for="Input.PaidThrough" class="input" type="date" /></div>
+                </div>
+                <div class="field"><label asp-for="Input.BirthDate"></label><input asp-for="Input.BirthDate" class="input" type="date" /></div>
+                <label class="check"><input asp-for="Input.SendInvite" /> @Html.DisplayNameFor(m => m.Input.SendInvite)</label>
+                <div><button class="btn" type="submit"><span class="btn__label">Crear cuenta</span><partial name="_Arrow" /></button></div>
+            </form>
+        </section>
+        <section class="card">
+            <h2 class="t-h3" style="margin-bottom:6px">Importar desde CSV</h2>
+            <p class="t-small" style="margin-bottom:14px">Columnas: <code>nombre;correo;telefono;plan;solvente_hasta</code>. El plan es la clave (por ejemplo <code>@(Model.Plans.FirstOrDefault()?.Key ?? "basico")</code>) y la fecha va en formato dd/mm/aaaa. Máximo @Tribu360.Web.Services.AthleteCsv.MaxRows filas y 1 MB.</p>
+            <p style="margin-bottom:18px"><a class="link" asp-page-handler="Plantilla">Descargar plantilla</a></p>
+            <form method="post" asp-page-handler="Importar" enctype="multipart/form-data" class="form">
+                <div class="field"><label for="archivo">Archivo CSV</label><input id="archivo" name="archivo" type="file" accept=".csv,.txt,text/csv" class="input" required /></div>
+                <label class="check"><input type="checkbox" name="sendInvites" value="true" checked /> Enviar invitación a cada atleta</label>
+                <div><button class="btn" type="submit"><span class="btn__label">Importar</span><partial name="_Arrow" /></button></div>
+            </form>
+        </section>
+    </div>
+    @if (Model.Report is { } report)
+    {
+        <section class="stack" style="--gap:14px">
+            <h2 class="t-h3">Resultado de la importación</h2>
+            @if (report.Error is not null)
+            {
+                <div class="alert alert--bad" role="alert">@report.Error</div>
+            }
+            else
+            {
+                <p>@report.Created cuenta(s) creada(s) · @report.Failed fila(s) con error.</p>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th class="num">Línea</th><th>Atleta</th><th>Resultado</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in report.Rows)
+                            {
+                                <tr>
+                                    <td class="num">@r.Line</td>
+                                    <td><strong>@(r.Name ?? "—")</strong><p class="t-small">@r.Email</p></td>
+                                    <td><span class="badge badge--@(r.Created ? "ok" : "bad")">@(r.Created ? "Creada" : "Error")</span> @r.Message
+                                        @if (r.Link is not null) { <input class="input" style="margin-top:6px" readonly value="@r.Link" aria-label="Enlace de acceso de @r.Name" data-select-on-focus /> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    }
+</div>

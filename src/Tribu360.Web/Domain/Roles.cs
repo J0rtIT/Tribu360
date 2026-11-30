@@ -17,3 +17,11 @@ public static class Policies
     public const string AthleteOnly = nameof(AthleteOnly);
     public const string Staff = nameof(Staff);
 }
+
+public static class RateLimits
+{
+    /// <summary>Recuperación y restablecimiento de contraseña: 5 intentos por IP cada 15 minutos.</summary>
+    public const string Account = "cuenta";
+    public const int AccountPermits = 5;
+    public static readonly TimeSpan AccountWindow = TimeSpan.FromMinutes(15);
+}

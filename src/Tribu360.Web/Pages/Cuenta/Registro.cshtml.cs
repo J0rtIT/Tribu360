@@ -56,15 +56,7 @@ public class RegistroModel(UserManager<ApplicationUser> users, SignInManager<App
         var created = await users.CreateAsync(user, Input.Password);
         if (!created.Succeeded)
         {
-            foreach (var e in created.Errors)
-                ModelState.AddModelError(string.Empty, e.Code switch
-                {
-                    "DuplicateUserName" or "DuplicateEmail" => "Ya existe una cuenta con ese correo.",
-                    "PasswordRequiresDigit" => "La contraseña debe tener al menos un número.",
-                    "PasswordRequiresUpper" => "La contraseña debe tener al menos una mayúscula.",
-                    "PasswordRequiresLower" => "La contraseña debe tener al menos una minúscula.",
-                    _ => e.Description
-                });
+            ModelState.AddModelError(string.Empty, AthleteOnboardingService.Describe(created));
             return Page();
         }
 

@@ -4,13 +4,26 @@
     ViewData["Title"] = "Administración";
     var usd = Model.Summary.Totals.First(t => t.Currency == Currency.USD);
     var ves = Model.Summary.Totals.First(t => t.Currency == Currency.VES);
-    var maxCat = Model.Summary.ExpensesByCategory.Values.DefaultIfEmpty(0).Max();
+    var total = Model.Summary.Consolidated;
+    var maxCat = Model.Summary.ExpensesByCategoryUsd.Values.DefaultIfEmpty(0).Max();
     var prev = new DateOnly(Model.Summary.Year, Model.Summary.Month, 1).AddMonths(-1);
     var next = new DateOnly(Model.Summary.Year, Model.Summary.Month, 1).AddMonths(1);
 }
 <partial name="_PageHead" model='new PageHeadModel("Administración", "Panel", "Finanzas del mes, solvencia de atletas y jornada del personal.") { Tabs = PageHeadModel.AdminTabs }' />
 <div class="wrap page-body stack" style="--gap:28px">
     <partial name="_Flash" model="Model" />
+    @if (Model.Rate is null)
+    {
+        <div class="alert alert--bad" role="status">No hay tasa de cambio registrada. Los pagos en bolívares no se pueden conciliar hasta que la registres. <a class="link" asp-page="/Admin/Tasa">Registrar tasa</a></div>
+    }
+    else if (Model.Rate.IsStale)
+    {
+        <div class="alert" role="status">La última tasa registrada es del @Model.Rate.Date.ToString("dd/MM/yyyy") (@Model.Rate.VesPerUsd.ToString("N2", Display.Es) Bs/USD). <a class="link" asp-page="/Admin/Tasa">Actualizar tasa</a></div>
+    }
+    @if (total.Unconverted > 0)
+    {
+        <div class="alert" role="status">@total.Unconverted movimiento(s) en bolívares de este mes no tienen tasa para su fecha y quedan fuera del consolidado en dólares.</div>
+    }
     <div class="split" style="align-items:center">
         <h2 class="t-h2" style="text-transform:capitalize">@Model.MonthName</h2>
         <div class="cluster" style="--gap:8px">
@@ -19,9 +32,9 @@
         </div>
     </div>
     <div class="kpis">
-        <div class="kpi kpi--dark"><p class="kpi__label">Resultado neto (USD)</p><p class="kpi__value">@Display.Money(usd.Net, Currency.USD)</p><p class="kpi__hint">Ingresos conciliados menos gastos</p></div>
-        <div class="kpi kpi--accent"><p class="kpi__label">Ingresos</p><p class="kpi__value">@Display.Money(usd.Income, Currency.USD)</p><p class="kpi__hint">@Display.Money(ves.Income, Currency.VES) en bolívares</p></div>
-        <div class="kpi"><p class="kpi__label">Gastos</p><p class="kpi__value">@Display.Money(usd.Expenses, Currency.USD)</p><p class="kpi__hint">@Display.Money(ves.Expenses, Currency.VES) en bolívares</p></div>
+        <div class="kpi kpi--dark"><p class="kpi__label">Resultado neto consolidado</p><p class="kpi__value">@Display.Money(total.Net, Currency.USD)</p><p class="kpi__hint">Bolívares llevados a dólares con la tasa de cada fecha</p></div>
+        <div class="kpi kpi--accent"><p class="kpi__label">Ingresos</p><p class="kpi__value">@Display.Money(total.Income, Currency.USD)</p><p class="kpi__hint">@Display.Money(usd.Income, Currency.USD) + @Display.Money(ves.Income, Currency.VES) cobrados</p></div>
+        <div class="kpi"><p class="kpi__label">Gastos</p><p class="kpi__value">@Display.Money(total.Expenses, Currency.USD)</p><p class="kpi__hint">@Display.Money(usd.Expenses, Currency.USD) + @Display.Money(ves.Expenses, Currency.VES) pagados</p></div>
         <div class="kpi"><p class="kpi__label">Nómina estimada</p><p class="kpi__value">@Display.Money(Model.Summary.EstimatedPayroll, Currency.USD)</p><p class="kpi__hint">@Model.Summary.ApprovedStaffHours.ToString("0.#", Display.Es) h aprobadas</p></div>
     </div>
     <div class="kpis">
@@ -54,15 +67,15 @@
             }
         </section>
         <section class="card">
-            <h2 class="t-h3" style="margin-bottom:18px">Gastos por categoría (USD)</h2>
-            @if (Model.Summary.ExpensesByCategory.Count == 0)
+            <h2 class="t-h3" style="margin-bottom:18px">Gastos por categoría (consolidado en USD)</h2>
+            @if (Model.Summary.ExpensesByCategoryUsd.Count == 0)
             {
                 <p class="empty">Sin gastos registrados este mes.</p>
             }
             else
             {
                 <ul role="list" class="meter-list">
-                    @foreach (var (cat, amount) in Model.Summary.ExpensesByCategory.OrderByDescending(x => x.Value))
+                    @foreach (var (cat, amount) in Model.Summary.ExpensesByCategoryUsd.OrderByDescending(x => x.Value))
                     {
                         var pct = maxCat == 0 ? 0 : (int)Math.Round(amount / maxCat * 100);
                         <li>
