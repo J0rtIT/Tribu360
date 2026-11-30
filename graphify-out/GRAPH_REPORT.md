@@ -4,12 +4,12 @@
 - cluster-only mode — file stats not available
 
 ## Summary
-- 1328 nodes · 3138 edges · 122 communities (69 shown, 53 thin omitted)
+- 1321 nodes · 3138 edges · 120 communities (72 shown, 48 thin omitted)
 - Extraction: 89% EXTRACTED · 11% INFERRED · 0% AMBIGUOUS · INFERRED: 346 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e4fdb7bb`
+- Built from commit: `f300ca72`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,56 +21,56 @@
 - README y entornos de base de datos
 - Cita personal con entrenador
 - Perfiles de ejecución (launchSettings)
+- Edición del horario y disponibilidad
 - Admin: clases, horario y lista
-- Disponibilidad y reglas de horario
-- Reloj del negocio en páginas
+- Registro y cierre de sesión
 - Paquetes NuGet
-- Pagos
+- Pagos (Payment)
 - Vista semanal de clases
 - CI GitHub Actions
-- Citas
+- Citas (Appointment)
 - DbContext, disciplinas y tasas
 - Horario de clases (ClassSchedule)
 - Reloj del negocio y gastos
 - Publicaciones y anuncios
 - Especificación SDD
 - Usuario (ApplicationUser)
-- Monedas y resumen mensual
-- Base de páginas y conciliación
+- Categorías de gasto
+- Agenda del entrenador
 - Panel de administración
-- Comunidad y cumpleaños
+- Resumen mensual consolidado
 - Admin: atletas y solvencia
 - Reservas de clases
 - Jornada del personal (TimeEntry)
 - Perfil de entrenador
-- Gastos
+- Gastos (Expense)
 - Planes desde appsettings
 - Membresías
 - Reservas y edición del horario
 - Identidad visual (DESIGN.md)
-- Enlaces de contraseña
-- Avisos y citas
+- Bloques de disponibilidad
+- Avisos en el portal
 - Tasa de cambio Bs/USD
-- Semanas y resumen de horas
+- Admin: horas del personal
 - Recuperación de contraseña
 - Panel del atleta
 - Datos iniciales (DbSeeder)
 - Métodos de pago
 - Formulario de pago
 - Portada pública
-- Jornada y horas del personal
+- Marcaje de jornada
 - Contexto del cliente
-- Conceptos de pago
+- Admin: publicaciones y anuncios
 - Lector CSV de atletas
 - Usuario actual (UserExtensions)
-- Estados de pago
-- Marcaje de jornada
+- Formulario de registro
+- Base de páginas y gastos
 - Vista de pagos del atleta
 - Formatos y etiquetas (Display)
-- Lista del día (RosterClass)
+- Encabezado y pestañas (PageHeadModel)
 - Vista de gastos
 - Importación CSV
-- Eventos
+- Páginas sin sesión y enlaces
 - Vista de citas (admin)
 - Vista de publicaciones
 - ClasesModel
@@ -105,19 +105,17 @@
 - Modos de correo
 - Admin: planes
 - Avisos (Notification)
-- Semana de clases del atleta
+- Alta de atletas
 - Estados de cita
 - Formulario de alta de atleta
-- Proveedor de base de datos
-- Pruebas de correo
+- Admin: entrenadores
+- Monedas y equivalente en Bs
 - Formulario de personal
-- Clases del atleta
+- Clases y cuenta del atleta
 - Restablecer contraseña
-- Entorno de pruebas
-- Formulario de nueva contraseña
+- Perfil del entrenador (ajustes)
 - Formulario de ingreso
-- Página de error
-- Plantillas de correo
+- Entrega de enlaces y plantillas de correo
 - int
 - AtletasAlta.cshtml
 - Planes.cshtml
@@ -133,10 +131,10 @@
 4. `Tribu360.Web.Services` - 48 edges
 5. `Tribu360.Web.Data` - 45 edges
 6. `ApplicationUser` - 40 edges
-7. `Tribu360.Web.Infrastructure` - 39 edges
-8. `Payment` - 35 edges
-9. `ClassBookingService` - 31 edges
-10. `ClasesModel` - 31 edges
+7. `IBusinessClock` - 39 edges
+8. `Tribu360.Web.Infrastructure` - 39 edges
+9. `Payment` - 35 edges
+10. `ClassBookingService` - 31 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Configuración` --references--> `ExchangeRate`  [INFERRED]
@@ -145,73 +143,73 @@
   README.md → src/Tribu360.Web/Data/ProviderContexts.cs
 - `Base de datos por entorno` --references--> `SqlServerAppDbContext`  [INFERRED]
   README.md → src/Tribu360.Web/Data/ProviderContexts.cs
-- `TestHost` --references--> `AppDbContext`  [EXTRACTED]
-  tests/Tribu360.Tests/TestHost.cs → src/Tribu360.Web/Data/AppDbContext.cs
 - `CapturingEmail` --implements--> `IEmailSender`  [EXTRACTED]
   tests/Tribu360.Tests/CorrectionsTests.cs → src/Tribu360.Web/Services/EmailService.cs
+- `TestHost` --references--> `AppDbContext`  [EXTRACTED]
+  tests/Tribu360.Tests/TestHost.cs → src/Tribu360.Web/Data/AppDbContext.cs
 
 ## Import Cycles
 - None detected.
 
-## Communities (122 total, 53 thin omitted)
+## Communities (120 total, 48 thin omitted)
 
 ### Community 1 - "Espacios de nombres del proyecto"
 Cohesion: 0.07
 Nodes (19): Tribu360.Web.Pages.Personal, Tribu360.Web.Pages.Cuenta, Tribu360.Web.Pages.Admin, Tribu360.Web.Pages.Entrenador, Tribu360.Web.Data, Tribu360.Web.ViewComponents, Tribu360.Web.Pages, Tribu360.Web.Domain (+11 more)
 
 ### Community 2 - "Tipos de fecha y hora"
-Cohesion: 0.07
-Nodes (29): Tribu360.Web.Data.Migrations.Sqlite, Tribu360.Web.Data.Migrations.SqlServer, InitialCreate, Correcciones, SqliteAppDbContextModelSnapshot, InitialCreate, Correcciones, SqlServerAppDbContextModelSnapshot (+21 more)
+Cohesion: 0.06
+Nodes (27): Tribu360.Web.Data.Migrations.Sqlite, Tribu360.Web.Data.Migrations.SqlServer, InitialCreate, Correcciones, SqliteAppDbContextModelSnapshot, InitialCreate, Correcciones, SqlServerAppDbContextModelSnapshot (+19 more)
 
 ### Community 3 - "Pruebas automatizadas"
-Cohesion: 0.09
-Nodes (14): PaymentInput, NotificationBellViewComponent, ClassBookingTests, CorrectionsTests, CapturingEmail, IsConfigured, Sent, FinanceAndTimeTests (+6 more)
+Cohesion: 0.10
+Nodes (18): BookingOptions, ChangeWindowHours, CloseMinutesBefore, MaxDaysAhead, RequireSolvency, PaymentInput, ClassBookingTests, CorrectionsTests (+10 more)
 
 ### Community 4 - "Ingreso y barra de navegación"
-Cohesion: 0.25
-Nodes (4): IngresarModel, Input, ReturnUrl, ApplicationUser
+Cohesion: 0.29
+Nodes (3): IngresarModel, Input, ReturnUrl
 
 ### Community 5 - "README y entornos de base de datos"
 Cohesion: 0.06
 Nodes (24): Base de datos por entorno, Cambios en el modelo, Configuración, Créditos, Ejecutar en local, Estructura, Grafo del código (graphify), Producción (+16 more)
 
 ### Community 6 - "Cita personal con entrenador"
-Cohesion: 0.09
-Nodes (18): AgendarModel, Date, Days, Notes, Slots, Start, TrainerId, TrainerName (+10 more)
+Cohesion: 0.07
+Nodes (25): CitasModel, Counts, From, Items, TrainerId, Trainers, AgendarModel, Date (+17 more)
 
 ### Community 7 - "Perfiles de ejecución (launchSettings)"
 Cohesion: 0.09
 Nodes (23): ASPNETCORE_ENVIRONMENT, ConnectionStrings__Default, Database__Provider, applicationUrl, commandName, dotnetRunMessages, environmentVariables, launchBrowser (+15 more)
 
-### Community 8 - "Admin: clases, horario y lista"
-Cohesion: 0.18
-Nodes (9): ClasesModel, Date, Disciplines, Edit, Input, Now, Roster, Schedules (+1 more)
-
-### Community 9 - "Disponibilidad y reglas de horario"
-Cohesion: 0.05
-Nodes (29): DateExtensions, ScheduleInput, Capacity, DayOfWeek, DisciplineId, DurationMinutes, Location, StartTime (+21 more)
-
-### Community 10 - "Reloj del negocio en páginas"
+### Community 8 - "Edición del horario y disponibilidad"
 Cohesion: 0.13
-Nodes (11): PublicacionesModel, Input, Items, PagosModel, Account, History, Input, Rate (+3 more)
+Nodes (6): DateExtensions, DisponibilidadModel, HasProfile, Settings, Slot, Slots
+
+### Community 9 - "Admin: clases, horario y lista"
+Cohesion: 0.06
+Nodes (27): RosterClass, ClasesModel, Date, Disciplines, Edit, Input, Now, Roster (+19 more)
+
+### Community 10 - "Registro y cierre de sesión"
+Cohesion: 0.20
+Nodes (4): RegistroModel, Input, SalirModel, ApplicationUser
 
 ### Community 11 - "Paquetes NuGet"
 Cohesion: 0.12
 Nodes (14): coverlet.collector (6.0.4), MailKit (4.18.2), Microsoft.AspNetCore.Identity.EntityFrameworkCore (10.0.15), Microsoft.EntityFrameworkCore.Design (10.0.15), Microsoft.EntityFrameworkCore.SqlServer (10.0.15), Microsoft.NET.Test.Sdk (17.14.1), xunit (2.9.3), xunit.runner.visualstudio (3.1.4) (+6 more)
 
-### Community 12 - "Pagos"
+### Community 12 - "Pagos (Payment)"
 Cohesion: 0.11
 Nodes (18): Payments, Payment, Amount, AmountUsd, Athlete, AthleteId, Concept, CreatedAt (+10 more)
 
 ### Community 13 - "Vista semanal de clases"
-Cohesion: 0.22
-Nodes (7): ClasesModel, From, Items, Today, ClassOccurrence, IsFull, Remaining
+Cohesion: 0.13
+Nodes (12): ClassWeekMode, Athlete, Move, Public, ClassWeekModel, ClasesModel, From, Items (+4 more)
 
 ### Community 14 - "CI GitHub Actions"
 Cohesion: 0.14
 Nodes (13): runs-on, steps, jobs, build, name, on, pull_request, push (+5 more)
 
-### Community 15 - "Citas"
+### Community 15 - "Citas (Appointment)"
 Cohesion: 0.14
 Nodes (14): Appointments, Appointment, Athlete, AthleteId, BlocksSlot, CancelReason, CreatedAt, End (+6 more)
 
@@ -236,27 +234,27 @@ Cohesion: 0.17
 Nodes (11): Especificación funcional (SDD) · Fase 1, Fuera de alcance de la Fase 1, M1. Portal público y comunidad, M2. Clases por disciplina, M3. Citas personales con entrenador, M4. Finanzas, M5. Tiempo del personal, M6. Avisos y cuentas (+3 more)
 
 ### Community 21 - "Usuario (ApplicationUser)"
-Cohesion: 0.11
-Nodes (13): QueryExtensions, ApplicationUser, BirthDate, FullName, HourlyRate, IsActive, JoinedOn, ShowBirthday (+5 more)
+Cohesion: 0.17
+Nodes (9): QueryExtensions, ApplicationUser, BirthDate, FullName, HourlyRate, IsActive, JoinedOn, ShowBirthday (+1 more)
 
-### Community 22 - "Monedas y resumen mensual"
-Cohesion: 0.06
-Nodes (26): Currency, USD, VES, ExpenseCategory, Alquiler, Equipos, Eventos, Marketing (+18 more)
-
-### Community 23 - "Base de páginas y conciliación"
+### Community 22 - "Categorías de gasto"
 Cohesion: 0.14
-Nodes (12): AppPageModel, FlashMessage, FlashOk, UserId, CitasModel, Items, IndexModel, Items (+4 more)
+Nodes (14): ExpenseCategory, Alquiler, Equipos, Eventos, Marketing, Nomina, Otros, Servicios (+6 more)
+
+### Community 23 - "Agenda del entrenador"
+Cohesion: 0.29
+Nodes (6): IndexModel, Items, Now, PendingCount, Profile, TodayCount
 
 ### Community 24 - "Panel de administración"
 Cohesion: 0.17
 Nodes (11): IndexModel, ActiveAthletes, MonthName, OpenShifts, Pending, Rate, SolventAthletes, Staff (+3 more)
 
-### Community 25 - "Comunidad y cumpleaños"
-Cohesion: 0.24
-Nodes (6): ComunidadModel, Announcements, Birthday, Birthdays, Events, Today
+### Community 25 - "Resumen mensual consolidado"
+Cohesion: 0.31
+Nodes (5): ConsolidatedUsd, Net, CurrencyTotals, Net, MonthlySummary
 
 ### Community 26 - "Admin: atletas y solvencia"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (6): AtletasModel, Delivered, Items, Plans, Q, Today
 
 ### Community 27 - "Reservas de clases"
@@ -268,15 +266,15 @@ Cohesion: 0.20
 Nodes (10): TimeEntries, TimeEntry, Approved, ClockIn, ClockOut, Hours, Id, Notes (+2 more)
 
 ### Community 29 - "Perfil de entrenador"
-Cohesion: 0.11
-Nodes (19): AvailabilitySlots, Trainers, AvailabilitySlot, Capacity, DayOfWeek, EndTime, Id, StartTime (+11 more)
+Cohesion: 0.17
+Nodes (11): Trainers, TrainerProfile, AcceptsBookings, Availability, Bio, Id, SessionMinutes, Specialty (+3 more)
 
-### Community 31 - "Gastos"
+### Community 31 - "Gastos (Expense)"
 Cohesion: 0.22
 Nodes (9): Expenses, Expense, Amount, Category, Currency, Date, Description, Id (+1 more)
 
 ### Community 32 - "Planes desde appsettings"
-Cohesion: 0.05
+Cohesion: 0.06
 Nodes (27): MembershipPlans, MembershipPlan, Currency, Description, Id, IsActive, Key, MonthlyFee (+19 more)
 
 ### Community 33 - "Membresías"
@@ -284,112 +282,124 @@ Cohesion: 0.18
 Nodes (10): Memberships, Membership, Athlete, AthleteId, Id, MembershipPlanId, PaidThrough, Plan (+2 more)
 
 ### Community 34 - "Reservas y edición del horario"
-Cohesion: 0.16
-Nodes (3): ClassBookingService, Options, ScheduleChange
+Cohesion: 0.12
+Nodes (6): ClassBookingService, Options, ScheduleChange, Result, Result, TimeTrackingService
 
 ### Community 35 - "Identidad visual (DESIGN.md)"
 Cohesion: 0.25
 Nodes (7): Accesibilidad, Componentes, DESIGN.md · Identidad visual de Tribu Máquinas 360, Logos, Movimiento, Paleta, Tipografía
 
-### Community 36 - "Enlaces de contraseña"
-Cohesion: 0.25
-Nodes (3): PageLinks, SalirModel, PasswordLinkBuilder
+### Community 36 - "Bloques de disponibilidad"
+Cohesion: 0.22
+Nodes (9): AvailabilitySlots, AvailabilitySlot, Capacity, DayOfWeek, EndTime, Id, StartTime, TrainerProfile (+1 more)
+
+### Community 37 - "Avisos en el portal"
+Cohesion: 0.12
+Nodes (4): NotificacionesModel, Items, NotificationService, NotificationBellViewComponent
 
 ### Community 38 - "Tasa de cambio Bs/USD"
 Cohesion: 0.15
 Nodes (12): TasaModel, Current, History, Input, Options, ExchangeRateOptions, DefaultSource, MaxAgeDays (+4 more)
 
+### Community 39 - "Admin: horas del personal"
+Cohesion: 0.25
+Nodes (6): PersonalModel, Entries, From, Summary, To, StaffHours
+
 ### Community 40 - "Recuperación de contraseña"
-Cohesion: 0.14
-Nodes (10): OlvideModel, EmailEnabled, Input, InputModel, Email, Sent, AthleteOnboardingService, LinkValidDays (+2 more)
+Cohesion: 0.25
+Nodes (6): OlvideModel, EmailEnabled, Input, InputModel, Email, Sent
 
 ### Community 41 - "Panel del atleta"
-Cohesion: 0.20
-Nodes (8): IndexModel, Account, Classes, Name, Pinned, RecentPayments, Upcoming, AthleteAccount
+Cohesion: 0.25
+Nodes (7): IndexModel, Account, Classes, Name, Pinned, RecentPayments, Upcoming
 
 ### Community 43 - "Métodos de pago"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (6): PaymentMethod, Efectivo, PagoMovil, PuntoDeVenta, Transferencia, Zelle
 
 ### Community 44 - "Formulario de pago"
-Cohesion: 0.29
-Nodes (7): InputModel, Amount, Concept, Currency, Method, PaidOn, Reference
+Cohesion: 0.15
+Nodes (12): PaymentConcept, Evento, Mensualidad, Otro, SesionPersonal, InputModel, Amount, Concept (+4 more)
 
 ### Community 46 - "Portada pública"
 Cohesion: 0.29
 Nodes (6): IndexModel, ClassCount, Plans, Posts, Rate, TrainerCount
 
-### Community 47 - "Jornada y horas del personal"
-Cohesion: 0.13
-Nodes (11): PersonalModel, Entries, From, Summary, To, JornadaModel, Now, Open (+3 more)
+### Community 47 - "Marcaje de jornada"
+Cohesion: 0.29
+Nodes (6): JornadaModel, Now, Open, Recent, TimeZone, WeekHours
 
 ### Community 48 - "Contexto del cliente"
 Cohesion: 0.33
 Nodes (5): Contexto del cliente (nota de voz, 30/11/2026), Fase 1 (alcance de la tesis), Fase 2 (después), Pedido adicional del desarrollador, Situación actual
 
-### Community 49 - "Conceptos de pago"
+### Community 49 - "Admin: publicaciones y anuncios"
 Cohesion: 0.33
-Nodes (5): PaymentConcept, Evento, Mensualidad, Otro, SesionPersonal
+Nodes (3): PublicacionesModel, Input, Items
 
 ### Community 50 - "Lector CSV de atletas"
 Cohesion: 0.24
 Nodes (4): AthleteCsv, AthleteDraft, CsvParseResult, CsvRow
 
-### Community 52 - "Estados de pago"
-Cohesion: 0.33
-Nodes (4): PaymentStatus, Conciliado, Pendiente, Rechazado
+### Community 52 - "Formulario de registro"
+Cohesion: 0.22
+Nodes (9): InputModel, AcceptsPrivacy, BirthDate, Confirm, Email, FullName, Password, Phone (+1 more)
 
-### Community 53 - "Marcaje de jornada"
+### Community 53 - "Base de páginas y gastos"
 Cohesion: 0.25
-Nodes (3): Result, Result, TimeTrackingService
+Nodes (7): AppPageModel, FlashMessage, FlashOk, UserId, GastosModel, Input, Items
 
 ### Community 54 - "Vista de pagos del atleta"
 Cohesion: 0.40
 Nodes (4): Currency, PaymentConcept, PaymentMethod, Tribu360.Web.Pages.Atleta.PagosModel
 
 ### Community 55 - "Formatos y etiquetas (Display)"
-Cohesion: 0.18
-Nodes (6): BookingStatus, Asistio, Cancelada, NoAsistio, Reservada, Display
+Cohesion: 0.12
+Nodes (10): BookingStatus, Asistio, Cancelada, NoAsistio, Reservada, PaymentStatus, Conciliado, Pendiente (+2 more)
 
-### Community 56 - "Lista del día (RosterClass)"
-Cohesion: 0.19
-Nodes (7): PageHeadModel, Tabs, RosterClass, ClasesModel, Date, Now, Roster
+### Community 56 - "Encabezado y pestañas (PageHeadModel)"
+Cohesion: 0.25
+Nodes (4): PageHeadModel, Tabs, CitasModel, Items
 
 ### Community 57 - "Vista de gastos"
 Cohesion: 0.50
 Nodes (3): Currency, ExpenseCategory, Tribu360.Web.Pages.Admin.GastosModel
 
 ### Community 58 - "Importación CSV"
-Cohesion: 0.29
+Cohesion: 0.36
 Nodes (4): ImportReport, Created, Failed, ImportRowResult
 
-### Community 95 - "Configuración de correo"
+### Community 59 - "Páginas sin sesión y enlaces"
 Cohesion: 0.18
-Nodes (10): EmailOptions, FromAddress, FromName, Host, Mode, Password, PickupDirectory, Port (+2 more)
+Nodes (6): PageLinks, ErrorModel, Code, RequestId, EventosModel, Posts
+
+### Community 95 - "Configuración de correo"
+Cohesion: 0.13
+Nodes (13): EmailOptions, FromAddress, FromName, Host, Mode, Password, PickupDirectory, Port (+5 more)
 
 ### Community 96 - "Admin: agregar atletas"
-Cohesion: 0.18
-Nodes (9): AtletasAltaModel, Access, CreatedName, EmailEnabled, Input, LinkDays, Plans, Report (+1 more)
+Cohesion: 0.19
+Nodes (8): AtletasAltaModel, Access, CreatedName, EmailEnabled, Input, LinkDays, Plans, Report
 
 ### Community 97 - "Pagos y avisos del usuario"
-Cohesion: 0.22
-Nodes (6): PagosModel, Items, Rates, Status, NotificacionesModel, Items
+Cohesion: 0.25
+Nodes (5): PagosModel, Items, Rates, Status, FinanceService
 
 ### Community 98 - "Modos de correo"
 Cohesion: 0.22
 Nodes (4): EmailMode, None, Pickup, Smtp
 
 ### Community 99 - "Admin: planes"
-Cohesion: 0.28
+Cohesion: 0.32
 Nodes (4): PlanesModel, Items, Rate, Row
 
 ### Community 100 - "Avisos (Notification)"
 Cohesion: 0.22
 Nodes (9): Notifications, Notification, Body, CreatedAt, Id, Link, ReadAt, Title (+1 more)
 
-### Community 101 - "Semana de clases del atleta"
+### Community 101 - "Alta de atletas"
 Cohesion: 0.29
-Nodes (5): ClassWeekMode, Athlete, Move, Public, ClassWeekModel
+Nodes (4): AthleteOnboardingService, LinkValidDays, IEmailSender, IsConfigured
 
 ### Community 102 - "Estados de cita"
 Cohesion: 0.25
@@ -399,57 +409,57 @@ Nodes (6): AppointmentStatus, Cancelada, Completada, Confirmada, NoAsistio, Soli
 Cohesion: 0.25
 Nodes (8): InputModel, BirthDate, Email, FullName, PaidThrough, Phone, PlanKey, SendInvite
 
-### Community 105 - "Pruebas de correo"
-Cohesion: 0.38
-Nodes (3): EmailOptionsValidator, EmailSender, IsConfigured
+### Community 104 - "Admin: entrenadores"
+Cohesion: 0.33
+Nodes (3): EntrenadoresModel, Input, Staff
+
+### Community 105 - "Monedas y equivalente en Bs"
+Cohesion: 0.40
+Nodes (3): Currency, USD, VES
 
 ### Community 106 - "Formulario de personal"
 Cohesion: 0.29
 Nodes (7): InputModel, Email, FullName, HourlyRate, Password, Role, Specialty
 
-### Community 107 - "Clases del atleta"
-Cohesion: 0.29
-Nodes (6): ClasesModel, Account, From, Items, Moving, Today
+### Community 107 - "Clases y cuenta del atleta"
+Cohesion: 0.13
+Nodes (12): ClasesModel, Account, From, Items, Moving, Today, PagosModel, Account (+4 more)
 
 ### Community 108 - "Restablecer contraseña"
-Cohesion: 0.29
-Nodes (4): RestablecerModel, Done, Input, InvalidLink
+Cohesion: 0.17
+Nodes (9): RestablecerModel, Done, Input, InputModel, Code, Confirm, Email, Password (+1 more)
 
-### Community 109 - "Entorno de pruebas"
-Cohesion: 0.33
-Nodes (5): TestEnv, ApplicationName, ContentRootFileProvider, ContentRootPath, EnvironmentName
-
-### Community 110 - "Formulario de nueva contraseña"
+### Community 109 - "Perfil del entrenador (ajustes)"
 Cohesion: 0.40
-Nodes (5): InputModel, Code, Confirm, Email, Password
+Nodes (5): SettingsInput, AcceptsBookings, Bio, SessionMinutes, Specialty
 
 ### Community 111 - "Formulario de ingreso"
 Cohesion: 0.50
 Nodes (4): InputModel, Email, Password, Remember
 
-### Community 112 - "Página de error"
-Cohesion: 0.50
-Nodes (3): ErrorModel, Code, RequestId
+### Community 113 - "Entrega de enlaces y plantillas de correo"
+Cohesion: 0.33
+Nodes (3): AccessLink, PasswordLinkBuilder, AccountEmails
 
 ## Knowledge Gaps
-- **470 isolated node(s):** `Tribu360.Web`, `Input`, `Items`, `Account`, `History` (+465 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 686 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **53 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **470 isolated node(s):** `Tribu360.Web`, `Input`, `ApplicationUser`, `Body`, `CreatedAt` (+465 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 684 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **48 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppDbContext` connect `DbContext, disciplinas y tasas` to `Espacios de nombres del proyecto`, `Pruebas automatizadas`, `README y entornos de base de datos`, `Cita personal con entrenador`, `Admin: clases, horario y lista`, `Disponibilidad y reglas de horario`, `Reloj del negocio en páginas`, `Pagos`, `Citas`, `Horario de clases (ClassSchedule)`, `Publicaciones y anuncios`, `Usuario (ApplicationUser)`, `Monedas y resumen mensual`, `Base de páginas y conciliación`, `Panel de administración`, `Comunidad y cumpleaños`, `Admin: atletas y solvencia`, `Reservas de clases`, `Jornada del personal (TimeEntry)`, `Perfil de entrenador`, `Gastos`, `Planes desde appsettings`, `Membresías`, `Reservas y edición del horario`, `Avisos y citas`, `Tasa de cambio Bs/USD`, `Recuperación de contraseña`, `Panel del atleta`, `Datos iniciales (DbSeeder)`, `Portada pública`, `Jornada y horas del personal`, `Marcaje de jornada`, `Lista del día (RosterClass)`, `Eventos`, `Admin: agregar atletas`, `Pagos y avisos del usuario`, `Admin: planes`, `Avisos (Notification)`, `Proveedor de base de datos`?**
-  _High betweenness centrality (0.136) - this node is a cross-community bridge._
+- **Why does `AppDbContext` connect `DbContext, disciplinas y tasas` to `Espacios de nombres del proyecto`, `Tipos de fecha y hora`, `Pruebas automatizadas`, `README y entornos de base de datos`, `Cita personal con entrenador`, `Edición del horario y disponibilidad`, `Admin: clases, horario y lista`, `Pagos (Payment)`, `Citas (Appointment)`, `Horario de clases (ClassSchedule)`, `Publicaciones y anuncios`, `Usuario (ApplicationUser)`, `Agenda del entrenador`, `Panel de administración`, `Admin: atletas y solvencia`, `Reservas de clases`, `Jornada del personal (TimeEntry)`, `Perfil de entrenador`, `Gastos (Expense)`, `Planes desde appsettings`, `Membresías`, `Reservas y edición del horario`, `Bloques de disponibilidad`, `Avisos en el portal`, `Tasa de cambio Bs/USD`, `Admin: horas del personal`, `Panel del atleta`, `Datos iniciales (DbSeeder)`, `Portada pública`, `Marcaje de jornada`, `Admin: publicaciones y anuncios`, `Base de páginas y gastos`, `Encabezado y pestañas (PageHeadModel)`, `Páginas sin sesión y enlaces`, `Admin: agregar atletas`, `Pagos y avisos del usuario`, `Admin: planes`, `Avisos (Notification)`, `Alta de atletas`, `Admin: entrenadores`, `Clases y cuenta del atleta`?**
+  _High betweenness centrality (0.114) - this node is a cross-community bridge._
 - **Are the 27 inferred relationships involving `TestHost` (e.g. with `ClassBookingTests.Athlete_without_solvency_cannot_book()` and `ClassBookingTests.Booking_closes_before_class_starts_and_rejects_wrong_weekday()`) actually correct?**
   _`TestHost` has 27 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `Tribu360.Web`, `Input`, `Items` to the rest of the system?**
+- **What connects `Tribu360.Web`, `Input`, `ApplicationUser` to the rest of the system?**
   _470 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Acciones de páginas (handlers)` be split into smaller, more focused modules?**
-  _Cohesion score 0.1358974358974359 - nodes in this community are weakly interconnected._
-- **Why does `ApplicationUser` connect `Usuario (ApplicationUser)` to `Acciones de páginas (handlers)`, `Tipos de fecha y hora`, `Pruebas automatizadas`, `Ingreso y barra de navegación`, `Reloj del negocio en páginas`, `Pagos`, `Citas`, `DbContext, disciplinas y tasas`, `Publicaciones y anuncios`, `Admin: atletas y solvencia`, `Reservas de clases`, `Jornada del personal (TimeEntry)`, `Perfil de entrenador`, `Membresías`, `Enlaces de contraseña`, `Recuperación de contraseña`, `Datos iniciales (DbSeeder)`, `Alta de atletas y enlaces de acceso`, `Restablecer contraseña`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+  _Cohesion score 0.10240655401945725 - nodes in this community are weakly interconnected._
+- **Why does `ApplicationUser` connect `Usuario (ApplicationUser)` to `Acciones de páginas (handlers)`, `Tipos de fecha y hora`, `Pruebas automatizadas`, `Ingreso y barra de navegación`, `Registro y cierre de sesión`, `Pagos (Payment)`, `Citas (Appointment)`, `DbContext, disciplinas y tasas`, `Publicaciones y anuncios`, `Admin: atletas y solvencia`, `Reservas de clases`, `Jornada del personal (TimeEntry)`, `Perfil de entrenador`, `Membresías`, `Recuperación de contraseña`, `Datos iniciales (DbSeeder)`, `Alta de atletas`, `Admin: entrenadores`, `Restablecer contraseña`, `Entrega de enlaces y plantillas de correo`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `Espacios de nombres del proyecto` be split into smaller, more focused modules?**
-  _Cohesion score 0.07069306930693069 - nodes in this community are weakly interconnected._
-- **Why does `ClasesModel` connect `Admin: clases, horario y lista` to `Acciones de páginas (handlers)`, `Espacios de nombres del proyecto`, `Tipos de fecha y hora`, `Pagos y avisos del usuario`, `Reservas y edición del horario`, `README y entornos de base de datos`, `Disponibilidad y reglas de horario`, `Reloj del negocio en páginas`, `DbContext, disciplinas y tasas`, `Horario de clases (ClassSchedule)`, `Lista del día (RosterClass)`, `Consultas asíncronas de servicios`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
+  _Cohesion score 0.0695010677538342 - nodes in this community are weakly interconnected._
+- **Why does `EntrenadoresModel` connect `Admin: entrenadores` to `Acciones de páginas (handlers)`, `Espacios de nombres del proyecto`, `Ingreso y barra de navegación`, `Formulario de personal`, `DbContext, disciplinas y tasas`, `Reloj del negocio y gastos`, `Base de páginas y gastos`, `Usuario (ApplicationUser)`, `Encabezado y pestañas (PageHeadModel)`, `Perfil de entrenador`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
