@@ -39,9 +39,19 @@
                             </td>
                             <td class="num">@r.Pending</td>
                             <td class="actions">
-                                <form method="post" asp-page-handler="Acceso" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q">
-                                    <button class="btn btn--ghost btn--sm" type="submit" title="Envía un enlace para crear o restablecer la contraseña"><span class="btn__label">Enlace de acceso</span></button>
-                                </form>
+                                @if (r.User.PasswordHash is null)
+                                {
+                                    <form method="post" asp-page-handler="Acceso" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q">
+                                        <button class="btn btn--ghost btn--sm" type="submit" title="Aún no tiene contraseña: reenvía la invitación para crearla"><span class="btn__label">Reenviar invitación</span></button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Reset" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="¿Restablecer la contraseña de @r.User.FullName? Recibirá por correo una contraseña temporal y su contraseña actual dejará de funcionar.">
+                                        <button class="btn btn--ghost btn--sm" type="submit" disabled="@(!Model.EmailEnabled)"
+                                                title="@(Model.EmailEnabled ? "Genera una contraseña temporal y la envía a su correo" : "Requiere configurar el correo SMTP")"><span class="btn__label">Restablecer contraseña</span></button>
+                                    </form>
+                                }
                                 <form method="post" asp-page-handler="Toggle" asp-route-userId="@r.User.Id" asp-route-q="@Model.Q" data-confirm="@(r.User.IsActive ? "¿Desactivar a este atleta?" : "¿Reactivar a este atleta?")">
                                     <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">@(r.User.IsActive ? "Desactivar" : "Reactivar")</span></button>
                                 </form>

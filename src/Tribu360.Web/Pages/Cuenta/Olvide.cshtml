@@ -14,7 +14,7 @@
             </div>
             @if (!Model.EmailEnabled)
             {
-                <div class="alert" role="status">La recuperación por correo aún no está activa. Pide en la recepción un enlace para elegir una contraseña nueva: la administración puede generarlo desde la lista de atletas.</div>
+                <div class="alert" role="status">La recuperación por correo aún no está activa. Avisa en la recepción para que la administración active el envío de correos del portal.</div>
             }
             else if (Model.Sent)
             {

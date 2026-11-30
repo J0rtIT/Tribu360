@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Tribu360.Web.Data;
 using Tribu360.Web.Domain;
@@ -81,25 +82,47 @@ public class FinanceService(AppDbContext db, IBusinessClock clock, ExchangeRateS
     /// un pago en bolívares sin tasa registrada para esa fecha no se concilia. Una mensualidad extiende la solvencia
     /// un mes por cada cuota completa, comparando en dólares con el margen de <see cref="ExchangeRateOptions.TolerancePercent"/>.
     /// </summary>
-    public async Task<Result<string>> ReconcileAsync(int paymentId, string reviewerId, bool approve, string? note, CancellationToken ct = default)
+    /// <remarks>
+    /// Todo ocurre en una transacción que empieza reclamando el pago con un UPDATE condicional
+    /// (solo si sigue pendiente): si llegan dos revisiones a la vez, por ejemplo un doble clic, una sola
+    /// gana y la otra recibe «ya fue revisado», así la solvencia no se extiende dos veces.
+    /// </remarks>
+    public Task<Result<string>> ReconcileAsync(int paymentId, string reviewerId, bool approve, string? note, CancellationToken ct = default) =>
+        db.Database.CreateExecutionStrategy().ExecuteAsync(() => ReconcileCoreAsync(paymentId, reviewerId, approve, note, ct));
+
+    private async Task<Result<string>> ReconcileCoreAsync(int paymentId, string reviewerId, bool approve, string? note, CancellationToken ct)
     {
-        var p = await db.Payments.FirstOrDefaultAsync(x => x.Id == paymentId, ct);
-        if (p is null) return Result<string>.Fail("No encontramos ese pago.");
-        if (p.Status != PaymentStatus.Pendiente) return Result<string>.Fail("Ese pago ya fue revisado.");
+        db.ChangeTracker.Clear();
+        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+
+        var pending = await db.Payments.AsNoTracking().FirstOrDefaultAsync(x => x.Id == paymentId, ct);
+        if (pending is null) return Result<string>.Fail("No encontramos ese pago.");
+        if (pending.Status != PaymentStatus.Pendiente) return Result<string>.Fail("Ese pago ya fue revisado.");
         if (!approve && string.IsNullOrWhiteSpace(note)) return Result<string>.Fail("Indica el motivo del rechazo.");
 
+        RateQuote? quote = null;
+        if (approve)
+        {
+            quote = await rates.GetRateAsync(pending.PaidOn, ct);
+            if (pending.Currency == Currency.VES && quote is null)
+                return Result<string>.Fail($"No hay tasa de cambio registrada para el {pending.PaidOn:dd/MM/yyyy} ni días anteriores. Regístrala en Tasa de cambio y vuelve a conciliar.");
+        }
+
+        var target = approve ? PaymentStatus.Conciliado : PaymentStatus.Rechazado;
+        var claimed = await db.Payments.Where(x => x.Id == paymentId && x.Status == PaymentStatus.Pendiente)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, target), ct);
+        if (claimed == 0) return Result<string>.Fail("Ese pago ya fue revisado.");
+
+        var p = await db.Payments.FirstAsync(x => x.Id == paymentId, ct);
         var money = Display.Money(p.Amount, p.Currency);
         if (!approve)
         {
             Review(p, PaymentStatus.Rechazado, reviewerId, note);
             notifications.Queue(p.AthleteId, "Pago rechazado", $"Tu pago de {money} del {p.PaidOn:dd/MM} fue rechazado: {p.ReviewNote}", "/Atleta/Pagos");
             await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
             return Result<string>.Ok("Pago rechazado.");
         }
-
-        var quote = await rates.GetRateAsync(p.PaidOn, ct);
-        if (p.Currency == Currency.VES && quote is null)
-            return Result<string>.Fail($"No hay tasa de cambio registrada para el {p.PaidOn:dd/MM/yyyy} ni días anteriores. Regístrala en Tasa de cambio y vuelve a conciliar.");
 
         Review(p, PaymentStatus.Conciliado, reviewerId, note);
         p.RateVesPerUsd = quote?.VesPerUsd;
@@ -135,6 +158,7 @@ public class FinanceService(AppDbContext db, IBusinessClock clock, ExchangeRateS
 
         notifications.Queue(p.AthleteId, "Pago conciliado", athleteNote, "/Atleta/Pagos");
         await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return Result<string>.Ok(message);
     }
 

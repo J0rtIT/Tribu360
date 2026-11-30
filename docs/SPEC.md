@@ -51,7 +51,9 @@ Spec-first, como plantea el TEG: primero se especifica y después se implementa.
 ### M6. Avisos y cuentas
 - Avisos dentro del portal (campana con conteo): pago reportado (a la administración), pago conciliado o rechazado, solicitud, confirmación, cancelación o inasistencia de citas, cambios de horario de una clase reservada y anuncios fijados. Cada aviso se guarda en la misma transacción que la operación que lo origina.
 - La administración da de alta atletas uno a uno o desde un CSV (`nombre;correo;telefono;plan;solvente_hasta`, hasta 500 filas y 1 MB). Cada atleta recibe un enlace para crear su contraseña, que vence a los 3 días y sirve una sola vez.
-- Recuperación de contraseña por correo, con límite de 5 intentos por IP cada 15 minutos. Sin correo configurado, la administración genera el enlace y lo comparte por otra vía.
+- Recuperación de contraseña por correo. Solo los envíos cuentan para el límite de 5 intentos por IP cada 15 minutos; abrir o recargar la página no consume intentos.
+- La administración ve el enlace de acceso solo de atletas sin contraseña (reenviar invitación). A quien ya tiene contraseña, la administración puede restablecérsela: el sistema genera una contraseña temporal, la envía por SMTP al correo del atleta sin mostrarla y obliga a cambiarla al ingresar. Si el correo no sale, la contraseña no cambia.
+- Conciliar un pago es atómico: dos revisiones simultáneas (por ejemplo, un doble clic) no extienden la solvencia dos veces.
 - Una clase del horario se puede editar. Con reservas futuras no cambia de día ni baja el cupo por debajo de la ocupación más alta, y los atletas con reserva reciben un aviso si cambia la hora, el lugar, el entrenador o la disciplina.
 
 ### M5. Tiempo del personal

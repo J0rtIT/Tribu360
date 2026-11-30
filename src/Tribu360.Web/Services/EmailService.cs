@@ -124,7 +124,14 @@ public static class AccountEmails
         "Elegir una contraseña nueva", link,
         $"El enlace vence en {days} día(s). Si no lo pediste, ignora este correo: tu contraseña no cambia.");
 
-    private static (string, string, string) Build(string subject, string intro, string action, string link, string footer)
+    public static (string Subject, string Html, string Text) TemporaryPassword(string name, string password, string loginLink) => Build(
+        "Tu contraseña fue restablecida",
+        $"Hola {name}, la administración de Tribu Máquinas 360 restableció tu contraseña del portal. Ingresa con esta contraseña temporal; el portal te pedirá elegir una nueva.",
+        "Ingresar al portal", loginLink,
+        "Por seguridad, nadie más conoce esta contraseña y deja de servir en cuanto elijas la tuya. Si no pediste este cambio, avisa en la recepción.",
+        code: password);
+
+    private static (string, string, string) Build(string subject, string intro, string action, string link, string footer, string? code = null)
     {
         static string e(string value) => WebUtility.HtmlEncode(value);
         var html = $"""
@@ -135,13 +142,14 @@ public static class AccountEmails
             <tr><td style="padding:28px">
             <h1 style="margin:0 0 14px;font-size:22px;color:#0a0908">{e(subject)}</h1>
             <p style="margin:0 0 22px;font-size:16px;line-height:1.5">{e(intro)}</p>
+            {(code is null ? "" : $"<p style=\"margin:0 0 22px;padding:14px 18px;background:#f6f3f0;border-left:4px solid #fc5f00;font-family:Consolas,monospace;font-size:20px;letter-spacing:1px;color:#0a0908\">{e(code)}</p>")}
             <p style="margin:0 0 22px"><a href="{e(link)}" style="display:inline-block;background:#fc5f00;color:#0a0908;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:8px">{e(action)}</a></p>
             <p style="margin:0 0 8px;font-size:13px;color:#6b6460">Si el botón no funciona, copia este enlace en tu navegador:</p>
             <p style="margin:0 0 22px;font-size:13px;word-break:break-all"><a href="{e(link)}" style="color:#f05535">{e(link)}</a></p>
             <p style="margin:0;font-size:13px;color:#6b6460">{e(footer)}</p>
             </td></tr></table></td></tr></table></body></html>
             """;
-        var text = $"{subject}\n\n{intro}\n\n{action}: {link}\n\n{footer}\n";
+        var text = $"{subject}\n\n{intro}\n\n" + (code is null ? "" : $"Contraseña temporal: {code}\n\n") + $"{action}: {link}\n\n{footer}\n";
         return (subject, html, text);
     }
 }

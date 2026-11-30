@@ -107,6 +107,45 @@ public class AthleteOnboardingService(
         return new AccessLink(link, sent.Succeeded, sent.Error);
     }
 
+    /// <summary>
+    /// La administración restablece la contraseña de una cuenta que ya tiene una: el sistema genera una
+    /// contraseña temporal, la envía por SMTP al correo del usuario y nunca la devuelve a quien la pidió.
+    /// Cambio y envío van en la misma transacción: si el correo no sale, la contraseña anterior sigue vigente.
+    /// El usuario debe cambiarla al ingresar y sus sesiones abiertas se cierran.
+    /// </summary>
+    public async Task<Result> ResetPasswordByAdminAsync(string userId, string loginUrl, CancellationToken ct = default)
+    {
+        if (!email.IsConfigured) return Result.Fail("Para restablecer contraseñas hay que configurar el correo SMTP (sección Email): la contraseña nueva solo se entrega en el buzón del usuario.");
+
+        return await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            db.ChangeTracker.Clear();
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+            var user = await users.FindByIdAsync(userId);
+            if (user is null) return Result.Fail("No encontramos esa cuenta.");
+            if (!user.IsActive) return Result.Fail("Reactiva la cuenta antes de restablecer su contraseña.");
+            if (string.IsNullOrEmpty(user.Email)) return Result.Fail("La cuenta no tiene correo.");
+
+            var password = PasswordGenerator.Generate();
+            var reset = await users.ResetPasswordAsync(user, await users.GeneratePasswordResetTokenAsync(user), password);
+            if (!reset.Succeeded) return Result.Fail(Describe(reset));
+
+            user.MustChangePassword = true;
+            var updated = await users.UpdateAsync(user);
+            if (!updated.Succeeded) return Result.Fail(Describe(updated));
+            await users.ResetAccessFailedCountAsync(user);
+            await users.SetLockoutEndDateAsync(user, null);
+
+            var (subject, html, text) = AccountEmails.TemporaryPassword(user.FullName, password, loginUrl);
+            var sent = await email.SendAsync(user.Email, user.FullName, subject, html, text, ct);
+            if (!sent.Succeeded) return Result.Fail(sent.Error + " La contraseña no se cambió.");
+
+            await tx.CommitAsync(ct);
+            return Result.Ok();
+        });
+    }
+
     /// <summary>Crea las cuentas del CSV fila por fila; una fila con error no detiene las demás.</summary>
     public async Task<ImportReport> ImportAsync(string csv, PasswordLinkBuilder linkFor, bool sendInvitations, CancellationToken ct = default)
     {

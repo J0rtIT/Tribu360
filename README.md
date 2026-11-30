@@ -81,7 +81,7 @@ Una prueba falla si a alguno de los dos le falta una migración.
 dotnet test
 ```
 
-Hay 34 pruebas. Cubren la selección de proveedor y las migraciones de ambos, cupos, solvencia, choques de horario, cambio atómico de reserva, ventanas de cancelación, conciliación de pagos en dólares y bolívares, tasa de cambio, resumen consolidado, planes desde configuración, avisos, alta e importación de atletas, enlaces de contraseña, correo en carpeta de recogida, edición del horario, marcaje de jornada y nómina estimada.
+Hay 39 pruebas. Cubren la selección de proveedor y las migraciones de ambos, cupos, solvencia, choques de horario, cambio atómico de reserva, ventanas de cancelación, conciliación de pagos en dólares y bolívares, tasa de cambio, resumen consolidado, planes desde configuración, avisos, alta e importación de atletas, enlaces de contraseña, restablecimiento por la administración, límite de intentos, conciliación concurrente, correo en carpeta de recogida, edición del horario, marcaje de jornada y nómina estimada.
 
 ## Grafo del código (graphify)
 `graphify-out/` contiene el grafo del repositorio (`graph.html` para verlo). Para que se regenere solo en cada commit, corre una vez en tu clon `graphify hook install` (los hooks de Git no viajan con el repositorio). Para regenerarlo a mano: `graphify update .`.
