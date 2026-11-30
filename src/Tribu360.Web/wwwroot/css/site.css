@@ -259,7 +259,24 @@
   .post__date { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--stone); letter-spacing: .04em; text-transform: uppercase; }
   .post__date::before { content: ""; width: 10px; height: 10px; background: var(--koi); }
 
-  .trainer { display: grid; gap: 14px; align-content: start; }
+  /* Tarjetas de entrenador: misma estructura en todas (encabezado, días, bio flexible, pie abajo). */
+  .trainer { display: flex; flex-direction: column; gap: 16px; height: 100%; container-type: inline-size; }
+  .trainer__head { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; }
+  .trainer__id { display: grid; gap: 2px; min-width: 0; }
+  .trainer__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trainer__meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: calc(2 * 1.5em); line-height: 1.5; }
+  .trainer__bio { flex: 1; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+  .trainer__bio:empty { flex: 1; min-height: 0; }
+  .trainer__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+  .trainer__next { display: grid; gap: 4px; min-width: 0; }
+  .trainer__slot { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trainer__slot::first-letter { text-transform: uppercase; }
+  .trainer .btn { white-space: nowrap; }
+  /* Tarjeta angosta (móvil): el botón pasa debajo de la fecha en vez de recortarla. */
+  @container (max-width: 330px) {
+    .trainer__foot { grid-template-columns: 1fr; }
+    .trainer__foot .btn { justify-self: start; }
+  }
   .avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--ink); color: var(--koi); font-family: var(--font-1); font-weight: 600; font-size: 20px; letter-spacing: -0.03em; flex: none; }
   .avatar--sm { width: 40px; height: 40px; font-size: 15px; }
   .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
