@@ -1,0 +1,77 @@
+@page
+@model Tribu360.Web.Pages.Entrenador.DisponibilidadModel
+@{
+    ViewData["Title"] = "Disponibilidad";
+    var days = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+}
+<partial name="_PageHead" model='new PageHeadModel("Entrenador", "Disponibilidad", "Bloques semanales en los que los atletas pueden pedir cita.") { Tabs = PageHeadModel.TrainerTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    @if (!Model.HasProfile)
+    {
+        <p class="empty">Tu usuario todavía no tiene perfil de entrenador.</p>
+    }
+    else
+    {
+        <div class="cols-2">
+            <section class="card">
+                <h2 class="t-h3" style="margin-bottom:18px">Bloques semanales</h2>
+                @if (Model.Slots.Count == 0)
+                {
+                    <p class="empty">Agrega tu primer bloque para empezar a recibir citas.</p>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>Día</th><th>Desde</th><th>Hasta</th><th class="num">Cupo</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                            <tbody>
+                                @foreach (var s in Model.Slots)
+                                {
+                                    <tr>
+                                        <td style="text-transform:capitalize">@Display.DayName(s.DayOfWeek)</td>
+                                        <td>@s.StartTime.ToString("HH:mm")</td>
+                                        <td>@s.EndTime.ToString("HH:mm")</td>
+                                        <td class="num">@s.Capacity</td>
+                                        <td class="actions">
+                                            <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id" data-confirm="¿Eliminar este bloque?">
+                                                <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Quitar</span></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+            <div class="stack" style="--gap:20px">
+                <section class="card card--paper">
+                    <h2 class="t-h3" style="margin-bottom:18px">Agregar bloque</h2>
+                    <form method="post" asp-page-handler="Add" class="form">
+                        <div class="field"><label asp-for="Slot.DayOfWeek">Día</label>
+                            <select asp-for="Slot.DayOfWeek" class="input">
+                                @foreach (var d in days) { <option value="@d" style="text-transform:capitalize">@Display.DayName(d)</option> }
+                            </select></div>
+                        <div class="form__row">
+                            <div class="field"><label asp-for="Slot.StartTime">Desde</label><input asp-for="Slot.StartTime" class="input" type="time" /></div>
+                            <div class="field"><label asp-for="Slot.EndTime">Hasta</label><input asp-for="Slot.EndTime" class="input" type="time" /></div>
+                        </div>
+                        <div class="field"><label asp-for="Slot.Capacity">Cupo por horario</label><input asp-for="Slot.Capacity" class="input" type="number" min="1" max="50" /></div>
+                        <div><button class="btn" type="submit"><span class="btn__label">Agregar</span><partial name="_Arrow" /></button></div>
+                    </form>
+                </section>
+                <section class="card">
+                    <h2 class="t-h3" style="margin-bottom:18px">Perfil público</h2>
+                    <form method="post" asp-page-handler="Settings" class="form">
+                        <div class="field"><label asp-for="Settings.Specialty">Especialidad</label><input asp-for="Settings.Specialty" class="input" /></div>
+                        <div class="field"><label asp-for="Settings.Bio">Presentación</label><textarea asp-for="Settings.Bio" class="input"></textarea></div>
+                        <div class="field"><label asp-for="Settings.SessionMinutes">Duración de la sesión (min)</label><input asp-for="Settings.SessionMinutes" class="input" type="number" min="15" max="240" step="15" /></div>
+                        <label class="check"><input asp-for="Settings.AcceptsBookings" /> Recibir citas nuevas</label>
+                        <div><button class="btn btn--ghost" type="submit"><span class="btn__label">Guardar perfil</span></button></div>
+                    </form>
+                </section>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,124 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+<section class="hero">
+    <span class="hero__glow hero__glow--1" aria-hidden="true"></span>
+    <span class="hero__glow hero__glow--2" aria-hidden="true"></span>
+    <div class="wrap hero__grid">
+        <div>
+            <p class="t-eyebrow t-eyebrow--koi">Tribu Máquinas 360 · Evolution 360</p>
+            <h1 class="t-display hero__title">Aparta tu clase. <em>Entrena</em> con tu tribu.</h1>
+            <p class="t-lead">TRX, funcional y más disciplinas con cupos en línea. Revisa tu solvencia, cambia tu reserva y sigue las noticias del grupo desde el teléfono. La administración lleva el horario, las finanzas y la jornada del personal en el mismo lugar.</p>
+            <div class="cluster hero__cta">
+                <a class="btn btn--light" asp-page="/Atleta/Clases"><span class="btn__label">Apartar una clase</span><partial name="_Arrow" /></a>
+                <a class="btn btn--ghost-dark" asp-page="/Clases"><span class="btn__label">Ver horario</span></a>
+            </div>
+            <div class="hero__chips">
+                <span class="chip"><i>@Model.TrainerCount</i> entrenadores Evolution 360</span>
+                <span class="chip"><i>@Model.ClassCount</i> clases a la semana</span>
+            </div>
+        </div>
+        <img class="hero__logo" src="~/img/brand/tribu-maquinas-dark.png" alt="Logo de Tribu Máquinas con dos peces koi y el sello Evolution 360" width="490" height="343" fetchpriority="high" />
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap stack" style="--gap:40px">
+        <div class="split">
+            <div class="stack" style="--gap:10px">
+                <p class="t-eyebrow">Qué resuelve</p>
+                <h2 class="t-h2">Todo lo de la tribu, en un solo portal</h2>
+            </div>
+            <p class="t-lead">Menos papel y menos chats. Cada rol ve lo que necesita.</p>
+        </div>
+        <div class="grid" style="--min:240px">
+            <article class="feature reveal">
+                <span class="feature__icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+                <h3 class="t-h3">Clases con cupo</h3>
+                <p class="t-small">Horario semanal por disciplina. Apartas, cancelas o cambias tu cupo en línea; también puedes pedir una cita personal con un entrenador.</p>
+            </article>
+            <article class="feature reveal">
+                <span class="feature__icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M4 11h16M8 15h3"/></svg></span>
+                <h3 class="t-h3">Pagos y solvencia</h3>
+                <p class="t-small">Reporta tu pago móvil, transferencia o Zelle. La administración lo concilia y tu solvencia se actualiza.</p>
+            </article>
+            <article class="feature reveal">
+                <span class="feature__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <h3 class="t-h3">Comunidad</h3>
+                <p class="t-small">Noticias, anuncios fijados, eventos y cumpleaños del mes para que nadie se quede fuera.</p>
+            </article>
+            <article class="feature reveal">
+                <span class="feature__icon"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+                <h3 class="t-h3">Finanzas y tiempo</h3>
+                <p class="t-small">Ingresos conciliados, gastos, resultado neto en dólares y bolívares, y las horas del personal con su costo.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section--dark">
+    <div class="wrap stack" style="--gap:36px">
+        <div class="stack" style="--gap:10px">
+            <p class="t-eyebrow">Cómo funciona</p>
+            <h2 class="t-h2">De la reserva a la clase en tres pasos</h2>
+        </div>
+        <div class="steps">
+            <div class="step reveal"><h3 class="t-h3">Revisa el horario</h3><p class="t-small">Ves cada clase con sus cupos libres.</p></div>
+            <div class="step reveal"><h3 class="t-h3">Aparta tu cupo</h3><p class="t-small">El sistema confirma tu solvencia y evita choques de horario.</p></div>
+            <div class="step reveal"><h3 class="t-h3">Cambia si lo necesitas</h3><p class="t-small">Hasta dos horas antes mueves tu reserva a otra clase.</p></div>
+        </div>
+    </div>
+</section>
+
+@if (Model.Plans.Count > 0)
+{
+    <section class="section section--paper">
+        <div class="wrap stack" style="--gap:36px">
+            <div class="stack" style="--gap:10px">
+                <p class="t-eyebrow">Planes</p>
+                <h2 class="t-h2">Mensualidades</h2>
+            </div>
+            <div class="grid" style="--min:240px">
+                @foreach (var p in Model.Plans)
+                {
+                    <article class="card reveal stack" style="--gap:12px">
+                        <h3 class="t-h3">@p.Name</h3>
+                        <p class="t-num" style="font-size:44px;font-weight:600;line-height:1">@Display.Money(p.MonthlyFee, p.Currency)<span class="t-small"> / mes</span></p>
+                        <p class="t-small">@p.Description</p>
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section class="section">
+    <div class="wrap stack" style="--gap:36px">
+        <div class="split">
+            <div class="stack" style="--gap:10px">
+                <p class="t-eyebrow">La tribu</p>
+                <h2 class="t-h2">Eventos, noticias y logros</h2>
+            </div>
+            <a class="link" asp-page="/Eventos">Ver todo</a>
+        </div>
+        @if (Model.Posts.Count == 0)
+        {
+            <p class="empty">Pronto publicaremos los próximos eventos.</p>
+        }
+        else
+        {
+            <div class="grid" style="--min:260px">
+                @foreach (var p in Model.Posts)
+                {
+                    <article class="post reveal">
+                        <span class="post__date">@p.Kind · @Display.Day(p.EventDate ?? p.PublishedAt)</span>
+                        <h3 class="t-h3">@p.Title</h3>
+                        <p class="t-small">@p.Summary</p>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,20 @@
+@page
+@model Tribu360.Web.Pages.Atleta.ClasesModel
+@{ ViewData["Title"] = "Clases"; }
+<partial name="_PageHead" model='new PageHeadModel("Atleta", "Apartar clases", "Elige la clase y aparta tu cupo. Puedes cancelar o cambiar hasta dos horas antes.") { Tabs = PageHeadModel.AthleteTabs }' />
+<div class="wrap page-body stack" style="--gap:24px">
+    <partial name="_Flash" model="Model" />
+    @if (!Model.Account.IsSolvent)
+    {
+        <div class="alert alert--bad" role="status">
+            @(Model.Account.Membership is null ? "Aún no tienes un plan activo. Escribe a la administración para asignarlo." : $"Tu solvencia venció el {Model.Account.Membership.PaidThrough:dd/MM/yyyy}. Reporta tu pago para volver a reservar.")
+            <a class="link" asp-page="/Atleta/Pagos">Reportar pago</a>
+        </div>
+    }
+    @if (Model.Moving is not null)
+    {
+        <div class="alert" role="status">Elige la clase a la que quieres mover tu reserva. <a class="link" asp-route-from="@Model.From.ToString("yyyy-MM-dd")">Cancelar el cambio</a></div>
+    }
+    <partial name="_WeekNav" model="(Model.From, 7, Model.Today)" />
+    <partial name="_ClassWeek" model='new ClassWeekModel(Model.From, Model.Items, Model.Moving is null ? ClassWeekMode.Athlete : ClassWeekMode.Move, Model.Moving)' />
+</div>

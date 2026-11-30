@@ -1,0 +1,38 @@
+@page
+@model Tribu360.Web.Pages.Atleta.CitasModel
+@{ ViewData["Title"] = "Mis citas"; }
+<partial name="_PageHead" model='new PageHeadModel("Atleta", "Mis citas") { Tabs = PageHeadModel.AthleteTabs }' />
+<div class="wrap page-body stack" style="--gap:22px">
+    <partial name="_Flash" model="Model" />
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty">Aún no tienes citas. <a class="link" asp-page="/Atleta/Agendar">Agenda la primera</a>.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>Fecha</th><th>Hora</th><th>Entrenador</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        <tr>
+                            <td style="text-transform:capitalize">@Display.Day(c.Start)</td>
+                            <td>@Display.Time(c.Start)</td>
+                            <td>@c.TrainerProfile.User.FullName</td>
+                            <td><span class="badge badge--@c.Status.Tone()">@c.Status.Label()</span>@if (c.CancelReason is not null) { <p class="t-small">@c.CancelReason</p> }</td>
+                            <td class="actions">
+                                @if (c.BlocksSlot)
+                                {
+                                    <form method="post" asp-page-handler="Cancel" asp-route-id="@c.Id" data-confirm="¿Cancelar esta cita?">
+                                        <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Cancelar</span></button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

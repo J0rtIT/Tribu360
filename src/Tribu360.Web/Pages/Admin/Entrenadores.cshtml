@@ -1,0 +1,49 @@
+@page
+@model Tribu360.Web.Pages.Admin.EntrenadoresModel
+@{ ViewData["Title"] = "Personal y entrenadores"; }
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Personal y entrenadores", "Alta de entrenadores y administradores, y tarifa por hora para la nómina.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="cols-2">
+        <section>
+            <h2 class="t-h3" style="margin-bottom:14px">Equipo</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Persona</th><th>Rol</th><th>Bloques</th><th>Tarifa por hora (USD)</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Staff)
+                        {
+                            <tr>
+                                <td><strong>@s.User.FullName</strong><p class="t-small">@s.User.Email</p></td>
+                                <td><span class="badge badge--plain @(s.Role == Roles.Admin ? "badge--muted" : "badge--koi")">@s.Role</span></td>
+                                <td>@(s.Profile is null ? "—" : $"{s.Profile.Availability.Count} bloques")</td>
+                                <td>
+                                    <form method="post" asp-page-handler="Rate" asp-route-userId="@s.User.Id" class="cluster" style="--gap:6px">
+                                        <input type="number" name="rate" step="0.5" min="0" value="@s.User.HourlyRate?.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="input" style="min-height:38px;padding:6px 10px;width:100px" aria-label="Tarifa por hora de @s.User.FullName" />
+                                        <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Guardar</span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="card card--paper">
+            <h2 class="t-h3" style="margin-bottom:18px">Nueva persona</h2>
+            <form method="post" class="form">
+                <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+                <div class="field"><label asp-for="Input.FullName">Nombre y apellido</label><input asp-for="Input.FullName" class="input" /></div>
+                <div class="field"><label asp-for="Input.Email">Correo</label><input asp-for="Input.Email" class="input" autocomplete="off" /></div>
+                <div class="field"><label asp-for="Input.Password">Contraseña temporal</label><input asp-for="Input.Password" class="input" type="password" autocomplete="new-password" /></div>
+                <div class="form__row">
+                    <div class="field"><label asp-for="Input.Role">Rol</label>
+                        <select asp-for="Input.Role" class="input"><option value="@Roles.Trainer">@Roles.Trainer</option><option value="@Roles.Admin">@Roles.Admin</option></select></div>
+                    <div class="field"><label asp-for="Input.HourlyRate">Tarifa por hora</label><input asp-for="Input.HourlyRate" class="input" type="number" step="0.5" min="0" /></div>
+                </div>
+                <div class="field"><label asp-for="Input.Specialty">Especialidad (entrenadores)</label><input asp-for="Input.Specialty" class="input" /></div>
+                <div><button class="btn" type="submit"><span class="btn__label">Crear</span><partial name="_Arrow" /></button></div>
+            </form>
+        </section>
+    </div>
+</div>

@@ -1,0 +1,94 @@
+@inject SignInManager<ApplicationUser> SignIn
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string? Cur(string prefix) => page.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var signedIn = SignIn.IsSignedIn(User);
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] is string t ? $"{t} · Tribu Máquinas 360" : "Tribu Máquinas 360")</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "Tribu Máquinas 360: entrenamiento de alta intensidad, citas con entrenadores y gestión de atletas.")" />
+    <meta name="theme-color" content="#0a0908" />
+    <link rel="icon" href="~/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="~/img/brand/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <header class="nav">
+        <div class="wrap nav__bar">
+            <a class="nav__brand" asp-page="/Index" aria-label="Tribu Máquinas 360, inicio">
+                <img src="~/img/brand/tribu-maquinas.png" alt="" width="44" height="44" />
+                <span>Tribu<b>_</b>360</span>
+            </a>
+            <button class="nav__menu" type="button" aria-expanded="false" aria-controls="nav-links">Menú</button>
+            <nav class="nav__links" id="nav-links" aria-label="Principal">
+                <a asp-page="/Clases" aria-current="@Cur("/Clases")">Clases</a>
+                <a asp-page="/Entrenadores" aria-current="@Cur("/Entrenadores")">Entrenadores</a>
+                <a asp-page="/Eventos" aria-current="@Cur("/Eventos")">Eventos</a>
+                @if (signedIn)
+                {
+                    <a asp-page="/Comunidad" aria-current="@Cur("/Comunidad")">Comunidad</a>
+                    @if (User.IsInRole(Roles.Admin)) { <a asp-page="/Admin/Index" aria-current="@Cur("/Admin")">Administración</a> }
+                    @if (User.IsInRole(Roles.Trainer)) { <a asp-page="/Entrenador/Index" aria-current="@Cur("/Entrenador")">Mi agenda</a> }
+                    @if (User.IsInRole(Roles.Athlete)) { <a asp-page="/Atleta/Index" aria-current="@Cur("/Atleta")">Mi panel</a> }
+                    <div class="nav__user">
+                        <form method="post" asp-page="/Cuenta/Salir">
+                            <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Salir</span></button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <a asp-page="/Cuenta/Ingresar" aria-current="@Cur("/Cuenta/Ingresar")">Ingresar</a>
+                    <a class="btn btn--sm" asp-page="/Cuenta/Registro"><span class="btn__label">Únete a la tribu</span><partial name="_Arrow" /></a>
+                }
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <div class="footer__grid">
+                <div class="footer__brand stack">
+                    <img src="~/img/brand/tribu-maquinas-dark.png" alt="Tribu Máquinas 360" width="220" height="154" loading="lazy" />
+                    <p class="t-small">Entrenamiento de alta intensidad y bienestar integral. Programa de entrenadores Evolution 360.</p>
+                </div>
+                <div>
+                    <h2>Atletas</h2>
+                    <ul>
+                        <li><a asp-page="/Clases">Horario de clases</a></li>
+                        <li><a asp-page="/Entrenadores">Disponibilidad de entrenadores</a></li>
+                        <li><a asp-page="/Atleta/Clases">Apartar una clase</a></li>
+                        <li><a asp-page="/Atleta/Pagos">Reportar un pago</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>La tribu</h2>
+                    <ul>
+                        <li><a asp-page="/Eventos">Eventos y logros</a></li>
+                        <li><a asp-page="/Comunidad">Comunidad (intranet)</a></li>
+                        <li><a asp-page="/Personal/Jornada">Jornada del personal</a></li>
+                        <li><a asp-page="/Privacidad">Privacidad de datos</a></li>
+                    </ul>
+                </div>
+            </div>
+            <p class="footer__mark" aria-hidden="true">TRIBU<span>_</span>360</p>
+            <div class="footer__legal">
+                <span>© @DateTime.Now.Year Tribu Máquinas 360. Caracas, Venezuela.</span>
+                <span>Diseño adaptado de la plantilla de <a class="link" href="https://8b.com/" rel="noopener">8B</a> (MIT).</span>
+            </div>
+        </div>
+    </footer>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

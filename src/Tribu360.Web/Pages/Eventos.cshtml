@@ -1,0 +1,22 @@
+@page
+@model EventosModel
+@{ ViewData["Title"] = "Eventos y logros"; }
+<partial name="_PageHead" model='new PageHeadModel("La tribu", "Eventos, noticias y logros")' />
+<div class="wrap page-body">
+    @if (Model.Posts.Count == 0) { <p class="empty">Aún no hay publicaciones.</p> }
+    <div class="grid" style="--min:300px">
+        @foreach (var p in Model.Posts)
+        {
+            <article class="post reveal">
+                <span class="post__date">@p.Kind · @Display.Day(p.EventDate ?? p.PublishedAt)</span>
+                <h2 class="t-h3">@p.Title</h2>
+                <p class="t-small">@p.Summary</p>
+                @if (p.EventDate is { } d)
+                {
+                    <p class="t-small"><strong>Cuándo:</strong> @Display.Day(d), @Display.Time(d)@(p.Location is null ? "" : $" · {p.Location}")</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(p.Body)) { <p>@p.Body</p> }
+            </article>
+        }
+    </div>
+</div>

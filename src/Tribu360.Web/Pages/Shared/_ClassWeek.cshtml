@@ -1,0 +1,56 @@
+@model ClassWeekModel
+@{
+    var days = Enumerable.Range(0, 7).Select(Model.From.AddDays).ToList();
+}
+<div class="classweek">
+    @foreach (var d in days)
+    {
+        var items = Model.Items.Where(i => DateOnly.FromDateTime(i.Start) == d).ToList();
+        <section class="classweek__day" aria-label="@Display.LongDate(d)">
+            <h3 class="classweek__head">@d.ToString("ddd", Display.Es)<b>@d.Day</b></h3>
+            @if (items.Count == 0)
+            {
+                <p class="t-small classweek__none">Sin clases</p>
+            }
+            @foreach (var c in items)
+            {
+                var pct = c.Capacity == 0 ? 0 : (int)Math.Round(100.0 * c.Booked / c.Capacity);
+                <article class="classcard @(c.MyBookingId is not null ? "classcard--mine" : "") @(c.IsFull || !c.IsOpen ? "classcard--full" : "")">
+                    <p class="classcard__time">@Display.Time(c.Start)<span> · @((int)(c.End - c.Start).TotalMinutes) min</span></p>
+                    <p class="classcard__name">@c.Discipline</p>
+                    @if (c.Trainer is not null) { <p class="t-small">@c.Trainer</p> }
+                    <div class="bar" role="img" aria-label="@c.Booked de @c.Capacity cupos ocupados"><i style="width:@pct%"></i></div>
+                    <p class="t-small">@(!c.IsOpen ? "Reserva cerrada" : c.IsFull ? "Clase llena" : $"{c.Remaining} cupos libres")</p>
+                    @switch (Model.Mode)
+                    {
+                        case ClassWeekMode.Athlete when c.MyBookingId is { } mine && !c.CanChange:
+                            <span class="badge badge--ok">Tienes cupo</span>
+                            break;
+                        case ClassWeekMode.Athlete when c.MyBookingId is { } mine:
+                            <span class="badge badge--ok">Tienes cupo</span>
+                            <div class="cluster" style="--gap:6px">
+                                <a class="btn btn--ghost btn--sm" asp-route-move="@mine" asp-route-from="@Model.From.ToString("yyyy-MM-dd")"><span class="btn__label">Cambiar</span></a>
+                                <form method="post" asp-page-handler="Cancel" asp-route-id="@mine" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" data-confirm="¿Cancelar tu cupo en @c.Discipline?">
+                                    <button class="btn btn--ghost btn--sm" type="submit"><span class="btn__label">Cancelar</span></button>
+                                </form>
+                            </div>
+                            break;
+                        case ClassWeekMode.Athlete when !c.IsFull && c.IsOpen:
+                            <form method="post" asp-page-handler="Book" asp-route-scheduleId="@c.ScheduleId" asp-route-date="@d.ToString("yyyy-MM-dd")" asp-route-from="@Model.From.ToString("yyyy-MM-dd")">
+                                <button class="btn btn--sm btn--block" type="submit"><span class="btn__label">Apartar cupo</span></button>
+                            </form>
+                            break;
+                        case ClassWeekMode.Move when c.MyBookingId is null && !c.IsFull && c.IsOpen:
+                            <form method="post" asp-page-handler="Move" asp-route-id="@Model.MovingBookingId" asp-route-scheduleId="@c.ScheduleId" asp-route-date="@d.ToString("yyyy-MM-dd")" asp-route-from="@Model.From.ToString("yyyy-MM-dd")">
+                                <button class="btn btn--sm btn--block" type="submit"><span class="btn__label">Mover aquí</span></button>
+                            </form>
+                            break;
+                        case ClassWeekMode.Move when c.MyBookingId == Model.MovingBookingId:
+                            <span class="badge badge--koi">Reserva a cambiar</span>
+                            break;
+                    }
+                </article>
+            }
+        </section>
+    }
+</div>

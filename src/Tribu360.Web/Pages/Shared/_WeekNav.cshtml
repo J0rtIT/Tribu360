@@ -1,0 +1,12 @@
+@model (DateOnly From, int Days, DateOnly Today)
+@{
+    var prev = Model.From.AddDays(-7);
+    var next = Model.From.AddDays(7);
+}
+<div class="split" style="align-items:center">
+    <h2 class="t-h3">Semana del @Model.From.ToString("d 'de' MMMM", Display.Es)</h2>
+    <div class="cluster" style="--gap:8px">
+        @if (prev.AddDays(6) >= Model.Today) { <a class="btn btn--ghost btn--sm" asp-route-from="@prev.ToString("yyyy-MM-dd")"><span class="btn__label">← Anterior</span></a> }
+        <a class="btn btn--ghost btn--sm" asp-route-from="@next.ToString("yyyy-MM-dd")"><span class="btn__label">Siguiente →</span></a>
+    </div>
+</div>

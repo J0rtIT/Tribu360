@@ -1,0 +1,18 @@
+@model PageHeadModel
+<header class="page-head">
+    <div class="wrap">
+        <p class="t-eyebrow t-eyebrow--koi">@Model.Eyebrow</p>
+        <h1 class="t-h1">@Model.Title</h1>
+        @if (!string.IsNullOrEmpty(Model.Lead)) { <p class="t-lead">@Model.Lead</p> }
+        @if (Model.Tabs.Count > 0)
+        {
+            <nav class="tabs" aria-label="Secciones">
+                @foreach (var (label, target) in Model.Tabs)
+                {
+                    var current = string.Equals(ViewContext.RouteData.Values["page"]?.ToString(), target, StringComparison.OrdinalIgnoreCase);
+                    <a asp-page="@target" aria-current="@(current ? "page" : null)">@label</a>
+                }
+            </nav>
+        }
+    </div>
+</header>

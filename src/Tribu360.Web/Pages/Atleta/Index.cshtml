@@ -1,0 +1,104 @@
+@page
+@model Tribu360.Web.Pages.Atleta.IndexModel
+@{
+    ViewData["Title"] = "Mi panel";
+    var first = Model.Name.Split(' ').FirstOrDefault() ?? "";
+    var a = Model.Account;
+}
+<partial name="_PageHead" model='new PageHeadModel("Atleta", $"Hola, {first}", "Tus próximas citas, tu solvencia y tus pagos.") { Tabs = PageHeadModel.AthleteTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    @if (Model.Pinned is { } pin)
+    {
+        <div class="alert" role="status"><strong>@pin.Title.</strong> @pin.Summary <a class="link" asp-page="/Comunidad">Ver comunidad</a></div>
+    }
+    <div class="kpis">
+        <div class="kpi kpi--dark">
+            <p class="kpi__label">Solvencia</p>
+            <p class="kpi__value">@(a.Membership is null ? "Sin plan" : a.IsSolvent ? "Al día" : "Vencida")</p>
+            <p class="kpi__hint">@(a.Membership is null ? "Pide a la administración que te asigne un plan." : a.IsSolvent ? $"Hasta el {a.Membership.PaidThrough:dd/MM/yyyy} · {a.DaysLeft} días" : $"Venció el {a.Membership.PaidThrough:dd/MM/yyyy}")</p>
+        </div>
+        <div class="kpi kpi--accent">
+            <p class="kpi__label">Plan</p>
+            <p class="kpi__value">@(a.Membership?.Plan.Name ?? "—")</p>
+            <p class="kpi__hint">@(a.Membership is null ? "" : Display.Money(a.Membership.Plan.MonthlyFee, a.Membership.Plan.Currency) + " al mes")</p>
+        </div>
+        <div class="kpi">
+            <p class="kpi__label">Pagos por conciliar</p>
+            <p class="kpi__value">@a.PendingPayments</p>
+            <p class="kpi__hint">La administración los revisa y te confirma.</p>
+        </div>
+    </div>
+
+    <section class="card">
+        <div class="card__head">
+            <h2 class="t-h3">Mis próximas clases</h2>
+            <a class="btn btn--sm" asp-page="/Atleta/Clases"><span class="btn__label">Apartar clase</span><partial name="_Arrow" /></a>
+        </div>
+        @if (Model.Classes.Count == 0)
+        {
+            <p class="empty">No tienes cupos apartados. Revisa el horario y aparta tu clase.</p>
+        }
+        else
+        {
+            <div class="agenda">
+                @foreach (var b in Model.Classes)
+                {
+                    <div class="agenda__item">
+                        <p class="agenda__time">@b.ClassSchedule.StartTime.ToString("h:mm tt", Display.Es).ToLowerInvariant()<small>@Display.Day(b.Date)</small></p>
+                        <div><strong>@b.ClassSchedule.Discipline.Name</strong><p class="t-small">@b.ClassSchedule.DurationMinutes min@(b.ClassSchedule.Location is null ? "" : $" · {b.ClassSchedule.Location}")</p></div>
+                        <a class="link" asp-page="/Atleta/Clases" asp-route-from="@b.Date.ToString("yyyy-MM-dd")" asp-route-move="@b.Id">Cambiar</a>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <div class="cols-2">
+        <section class="card">
+            <div class="card__head">
+                <h2 class="t-h3">Citas personales</h2>
+                <a class="btn btn--sm" asp-page="/Atleta/Agendar"><span class="btn__label">Agendar</span><partial name="_Arrow" /></a>
+            </div>
+            @if (Model.Upcoming.Count == 0)
+            {
+                <p class="empty">No tienes citas activas.</p>
+            }
+            else
+            {
+                <div class="agenda">
+                    @foreach (var c in Model.Upcoming)
+                    {
+                        <div class="agenda__item">
+                            <p class="agenda__time">@Display.Time(c.Start)<small>@Display.Day(c.Start)</small></p>
+                            <div><strong>@c.TrainerProfile.User.FullName</strong><p class="t-small">@c.TrainerProfile.Specialty</p></div>
+                            <span class="badge badge--@c.Status.Tone()">@c.Status.Label()</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+        <section class="card">
+            <div class="card__head">
+                <h2 class="t-h3">Últimos pagos</h2>
+                <a class="link" asp-page="/Atleta/Pagos">Reportar pago</a>
+            </div>
+            @if (Model.RecentPayments.Count == 0)
+            {
+                <p class="empty">Aún no has reportado pagos.</p>
+            }
+            else
+            {
+                <ul role="list" class="stack" style="--gap:12px">
+                    @foreach (var p in Model.RecentPayments)
+                    {
+                        <li class="split" style="align-items:center">
+                            <div><strong class="t-num">@Display.Money(p.Amount, p.Currency)</strong><p class="t-small">@p.Concept.Label() · @p.Method.Label() · @p.PaidOn.ToString("dd/MM")</p></div>
+                            <span class="badge badge--@p.Status.Tone()">@p.Status</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+@page
+@model Tribu360.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Administración";
+    var usd = Model.Summary.Totals.First(t => t.Currency == Currency.USD);
+    var ves = Model.Summary.Totals.First(t => t.Currency == Currency.VES);
+    var maxCat = Model.Summary.ExpensesByCategory.Values.DefaultIfEmpty(0).Max();
+    var prev = new DateOnly(Model.Summary.Year, Model.Summary.Month, 1).AddMonths(-1);
+    var next = new DateOnly(Model.Summary.Year, Model.Summary.Month, 1).AddMonths(1);
+}
+<partial name="_PageHead" model='new PageHeadModel("Administración", "Panel", "Finanzas del mes, solvencia de atletas y jornada del personal.") { Tabs = PageHeadModel.AdminTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <partial name="_Flash" model="Model" />
+    <div class="split" style="align-items:center">
+        <h2 class="t-h2" style="text-transform:capitalize">@Model.MonthName</h2>
+        <div class="cluster" style="--gap:8px">
+            <a class="btn btn--ghost btn--sm" asp-route-year="@prev.Year" asp-route-month="@prev.Month"><span class="btn__label">← Mes anterior</span></a>
+            <a class="btn btn--ghost btn--sm" asp-route-year="@next.Year" asp-route-month="@next.Month"><span class="btn__label">Mes siguiente →</span></a>
+        </div>
+    </div>
+    <div class="kpis">
+        <div class="kpi kpi--dark"><p class="kpi__label">Resultado neto (USD)</p><p class="kpi__value">@Display.Money(usd.Net, Currency.USD)</p><p class="kpi__hint">Ingresos conciliados menos gastos</p></div>
+        <div class="kpi kpi--accent"><p class="kpi__label">Ingresos</p><p class="kpi__value">@Display.Money(usd.Income, Currency.USD)</p><p class="kpi__hint">@Display.Money(ves.Income, Currency.VES) en bolívares</p></div>
+        <div class="kpi"><p class="kpi__label">Gastos</p><p class="kpi__value">@Display.Money(usd.Expenses, Currency.USD)</p><p class="kpi__hint">@Display.Money(ves.Expenses, Currency.VES) en bolívares</p></div>
+        <div class="kpi"><p class="kpi__label">Nómina estimada</p><p class="kpi__value">@Display.Money(Model.Summary.EstimatedPayroll, Currency.USD)</p><p class="kpi__hint">@Model.Summary.ApprovedStaffHours.ToString("0.#", Display.Es) h aprobadas</p></div>
+    </div>
+    <div class="kpis">
+        <div class="kpi"><p class="kpi__label">Atletas activos</p><p class="kpi__value">@Model.ActiveAthletes</p><p class="kpi__hint">@Model.SolventAthletes solventes hoy</p></div>
+        <div class="kpi"><p class="kpi__label">Pagos por conciliar</p><p class="kpi__value">@Model.Summary.PendingPayments</p><p class="kpi__hint"><a class="link" asp-page="/Admin/Pagos">Revisar pagos</a></p></div>
+        <div class="kpi"><p class="kpi__label">Cupos en clases esta semana</p><p class="kpi__value">@Model.WeekClassBookings</p><p class="kpi__hint">@Model.WeekAppointments citas personales · <a class="link" asp-page="/Admin/Clases">Ver clases</a></p></div>
+        <div class="kpi"><p class="kpi__label">Turnos abiertos</p><p class="kpi__value">@Model.OpenShifts</p><p class="kpi__hint">Personal en turno ahora</p></div>
+    </div>
+
+    <div class="cols-2">
+        <section class="card">
+            <div class="card__head"><h2 class="t-h3">Pagos más antiguos por conciliar</h2><a class="link" asp-page="/Admin/Pagos">Ver todos</a></div>
+            @if (Model.Pending.Count == 0)
+            {
+                <p class="empty">No hay pagos pendientes.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>Atleta</th><th>Método</th><th class="num">Monto</th><th>Reportado</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in Model.Pending)
+                            {
+                                <tr><td>@p.Athlete.FullName</td><td>@p.Method.Label()@(p.Reference is null ? "" : $" · {p.Reference}")</td><td class="num">@Display.Money(p.Amount, p.Currency)</td><td>@p.CreatedAt.ToString("dd/MM HH:mm")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+        <section class="card">
+            <h2 class="t-h3" style="margin-bottom:18px">Gastos por categoría (USD)</h2>
+            @if (Model.Summary.ExpensesByCategory.Count == 0)
+            {
+                <p class="empty">Sin gastos registrados este mes.</p>
+            }
+            else
+            {
+                <ul role="list" class="meter-list">
+                    @foreach (var (cat, amount) in Model.Summary.ExpensesByCategory.OrderByDescending(x => x.Value))
+                    {
+                        var pct = maxCat == 0 ? 0 : (int)Math.Round(amount / maxCat * 100);
+                        <li>
+                            <div class="split"><span>@cat.Label()</span><strong class="t-num">@Display.Money(amount, Currency.USD)</strong></div>
+                            <div class="bar" role="presentation"><i style="width:@pct%"></i></div>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+
+    <section>
+        <div class="split" style="margin-bottom:14px"><h2 class="t-h3">Horas del personal en el mes</h2><a class="link" asp-page="/Admin/Personal">Aprobar horas</a></div>
+        @if (Model.Staff.Count == 0)
+        {
+            <p class="empty">Sin registros de jornada este mes.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Persona</th><th class="num">Horas</th><th class="num">Aprobadas</th><th class="num">Tarifa</th><th class="num">Costo estimado</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Staff)
+                        {
+                            <tr><td>@s.FullName</td><td class="num">@s.Hours.ToString("0.00", Display.Es)</td><td class="num">@s.ApprovedHours.ToString("0.00", Display.Es)</td><td class="num">@(s.HourlyRate is { } r ? Display.Money(r, Currency.USD) + "/h" : "—")</td><td class="num">@Display.Money(s.EstimatedPay, Currency.USD)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

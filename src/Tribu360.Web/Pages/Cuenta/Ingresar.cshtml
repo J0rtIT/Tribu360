@@ -1,0 +1,33 @@
+@page
+@model Tribu360.Web.Pages.Cuenta.IngresarModel
+@{ ViewData["Title"] = "Ingresar"; }
+<section class="auth">
+    <div class="auth__art">
+        <span class="hero__glow hero__glow--1" aria-hidden="true"></span>
+        <img src="~/img/brand/tribu-maquinas-dark.png" alt="Tribu Máquinas 360" width="490" height="343" />
+    </div>
+    <div class="auth__panel">
+        <div class="auth__box">
+            <div class="stack" style="--gap:8px">
+                <p class="t-eyebrow t-eyebrow--koi">Bienvenido de vuelta</p>
+                <h1 class="t-h1">Ingresar</h1>
+            </div>
+            <form method="post" class="form" asp-route-returnUrl="@Model.ReturnUrl">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+                <div class="field">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" class="input" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="field-validation-error"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Input.Password"></label>
+                    <input asp-for="Input.Password" class="input" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password" class="field-validation-error"></span>
+                </div>
+                <label class="check"><input asp-for="Input.Remember" /> Mantener la sesión</label>
+                <button class="btn btn--block" type="submit"><span class="btn__label">Ingresar</span><partial name="_Arrow" /></button>
+            </form>
+            <p class="t-small">¿Eres atleta nuevo? <a class="link" asp-page="/Cuenta/Registro">Crea tu cuenta</a></p>
+        </div>
+    </div>
+</section>

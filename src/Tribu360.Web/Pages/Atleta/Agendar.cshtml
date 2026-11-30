@@ -1,0 +1,64 @@
+@page
+@model Tribu360.Web.Pages.Atleta.AgendarModel
+@{ ViewData["Title"] = "Agendar cita"; }
+<partial name="_PageHead" model='new PageHeadModel("Atleta", "Cita personal con entrenador", "Sesión uno a uno. Elige entrenador y día: solo ves los horarios con cupo.") { Tabs = PageHeadModel.AthleteTabs }' />
+<div class="wrap page-body stack" style="--gap:28px">
+    <form method="get" class="card form">
+        <div class="form__row">
+            <div class="field">
+                <label for="trainer">Entrenador</label>
+                <select id="trainer" name="trainerId" class="input" asp-items="Model.TrainerOptions"></select>
+            </div>
+            <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+            <div class="field" style="align-self:end"><button class="btn btn--ghost" type="submit"><span class="btn__label">Ver horarios</span></button></div>
+        </div>
+    </form>
+
+    @if (Model.TrainerOptions.Count == 0)
+    {
+        <p class="empty">No hay entrenadores con agenda abierta.</p>
+    }
+    else
+    {
+        <nav class="daypicker" aria-label="Días">
+            @foreach (var d in Model.Days)
+            {
+                <a asp-route-trainerId="@Model.TrainerId" asp-route-date="@d.ToString("yyyy-MM-dd")" aria-current="@(d == Model.Date ? "date" : null)">
+                    @d.ToString("ddd", Display.Es)<b>@d.Day</b>@d.ToString("MMM", Display.Es)
+                </a>
+            }
+        </nav>
+
+        <form method="post" class="card form">
+            <input type="hidden" asp-for="TrainerId" />
+            <input type="hidden" asp-for="Date" />
+            <div asp-validation-summary="All" class="validation-summary-errors" role="alert"></div>
+            <div class="split">
+                <h2 class="t-h3" style="text-transform:capitalize">@Model.TrainerName · @Display.LongDate(Model.Date!.Value)</h2>
+                <span class="t-small">@Model.Slots.Count horarios libres</span>
+            </div>
+            @if (Model.Slots.Count == 0)
+            {
+                <p class="empty">No hay cupos este día. Prueba con otro.</p>
+            }
+            else
+            {
+                <fieldset class="slots" style="border:0;padding:0;margin:0">
+                    <legend class="sr-only">Horarios disponibles</legend>
+                    @foreach (var s in Model.Slots)
+                    {
+                        <label class="slot">
+                            <input type="radio" name="Start" value="@s.Start.ToString("yyyy-MM-ddTHH:mm")" required />
+                            <span>@Display.Time(s.Start)<small>@(s.Capacity > 1 ? $"{s.Remaining} de {s.Capacity} cupos" : "Sesión individual")</small></span>
+                        </label>
+                    }
+                </fieldset>
+                <div class="field">
+                    <label asp-for="Notes">Nota para el entrenador (opcional)</label>
+                    <textarea asp-for="Notes" class="input" maxlength="400" placeholder="Objetivo de la sesión, lesiones, etc."></textarea>
+                </div>
+                <div><button class="btn" type="submit"><span class="btn__label">Solicitar cita</span><partial name="_Arrow" /></button></div>
+            }
+        </form>
+    }
+</div>

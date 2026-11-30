@@ -1,0 +1,12 @@
+@page
+@model Tribu360.Web.Pages.Entrenador.ClasesModel
+@{ ViewData["Title"] = "Mis clases"; }
+<partial name="_PageHead" model='new PageHeadModel("Entrenador", "Mis clases", "Lista de atletas con cupo. Marca la asistencia cuando empiece la clase.") { Tabs = PageHeadModel.TrainerTabs }' />
+<div class="wrap page-body stack" style="--gap:22px">
+    <partial name="_Flash" model="Model" />
+    <form method="get" class="cluster" style="--gap:8px">
+        <input type="date" name="date" class="input" style="width:auto" value="@Model.Date?.ToString("yyyy-MM-dd")" aria-label="Fecha" />
+        <button class="btn btn--ghost" type="submit"><span class="btn__label">Ver</span></button>
+    </form>
+    <partial name="_Roster" model="(Model.Roster, Model.Date!.Value, Model.Now)" />
+</div>
