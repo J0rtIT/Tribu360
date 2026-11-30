@@ -20,6 +20,9 @@ public class ApplicationUser : IdentityUser
     /// <summary>El atleta acepta que su cumpleaños (día y mes) aparezca en la comunidad.</summary>
     public bool ShowBirthday { get; set; }
 
+    /// <summary>La contraseña la generó el sistema (restablecida por la administración): debe cambiarla al ingresar.</summary>
+    public bool MustChangePassword { get; set; }
+
     public TrainerProfile? TrainerProfile { get; set; }
 }
 

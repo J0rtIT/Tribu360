@@ -39,7 +39,7 @@ public static class DbSeeder
             demoPassword = config["Seed:DemoPassword"];
             if (string.IsNullOrWhiteSpace(demoPassword))
             {
-                demoPassword = GeneratePassword();
+                demoPassword = PasswordGenerator.Generate();
                 logger.LogWarning("Contraseña generada para las cuentas demo (configura Seed:DemoPassword para fijarla): {Password}", demoPassword);
             }
         }
@@ -132,13 +132,6 @@ public static class DbSeeder
             new Post { Kind = PostKind.Anuncio, Title = "Reporta tu mensualidad antes del día 5", Summary = "Así mantienes tu solvencia y tu cupo en las clases.", PublishedAt = clock.Now.AddDays(-2), IsPinned = true });
         await db.SaveChangesAsync();
         logger.LogInformation("Datos de demostración creados.");
-    }
-
-    private static string GeneratePassword()
-    {
-        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
-        var chars = System.Security.Cryptography.RandomNumberGenerator.GetItems<char>(alphabet, 14);
-        return "T360-" + new string(chars) + "!";
     }
 
     private static async Task<ApplicationUser> EnsureUserAsync(UserManager<ApplicationUser> users, string email, string password,

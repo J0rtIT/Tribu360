@@ -8,8 +8,9 @@ using Tribu360.Web.Services;
 
 namespace Tribu360.Web.Pages.Admin;
 
-public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<ApplicationUser> users, AthleteOnboardingService onboarding) : AppPageModel
+public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<ApplicationUser> users, AthleteOnboardingService onboarding, IEmailSender email) : AppPageModel
 {
+    public bool EmailEnabled => email.IsConfigured;
     public (string Name, AccessLink Access, int Days)? Delivered { get; private set; }
 
     public record Row(ApplicationUser User, Membership? Membership, int Pending);
@@ -21,18 +22,35 @@ public class AtletasModel(AppDbContext db, IBusinessClock clock, UserManager<App
 
     public Task OnGetAsync(CancellationToken ct) => LoadAsync(ct);
 
-    /// <summary>Envía (o muestra) un enlace para crear o restablecer la contraseña del atleta.</summary>
+    /// <summary>Reenvía la invitación a un atleta que aún no creó su contraseña (muestra el enlace si no salió por correo).</summary>
     public async Task<IActionResult> OnPostAccesoAsync(string userId, CancellationToken ct)
     {
         var u = await users.FindByIdAsync(userId);
         if (u is null || !await users.IsInRoleAsync(u, Roles.Athlete)) return NotFound();
         if (!u.IsActive) { Flash("Reactiva al atleta antes de enviarle un enlace.", false); return RedirectToPage(new { Q }); }
 
-        var invitation = !await users.HasPasswordAsync(u);
-        Delivered = (u.FullName, await onboarding.DeliverAccessLinkAsync(u, this.PasswordLinks(), invitation, ct), onboarding.LinkValidDays);
+        if (await users.HasPasswordAsync(u))
+        {
+            Flash("Ese atleta ya tiene contraseña: usa «Restablecer contraseña».", false);
+            return RedirectToPage(new { Q });
+        }
+
+        Delivered = (u.FullName, await onboarding.DeliverAccessLinkAsync(u, this.PasswordLinks(), invitation: true, ct), onboarding.LinkValidDays);
         Response.Headers.CacheControl = "no-store";
         await LoadAsync(ct);
         return Page();
+    }
+
+    /// <summary>Genera una contraseña temporal y la envía por SMTP al atleta; la administración no la ve.</summary>
+    public async Task<IActionResult> OnPostResetAsync(string userId, CancellationToken ct)
+    {
+        var u = await users.FindByIdAsync(userId);
+        if (u is null || !await users.IsInRoleAsync(u, Roles.Athlete)) return NotFound();
+
+        var login = Url.Page("/Cuenta/Ingresar", pageHandler: null, values: null, protocol: Request.Scheme)!;
+        var r = await onboarding.ResetPasswordByAdminAsync(u.Id, login, ct);
+        Flash(r.Succeeded ? $"Enviamos a {u.FullName} ({u.Email}) una contraseña temporal. Deberá cambiarla al ingresar." : r.Error!, r.Succeeded);
+        return RedirectToPage(new { Q });
     }
 
     private async Task LoadAsync(CancellationToken ct)

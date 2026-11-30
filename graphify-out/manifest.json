@@ -30,9 +30,9 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Data/DbSeeder.cs": {
-    "mtime": 1796069155.8617299,
-    "seen": 1796069881.8476017,
-    "ast_hash": "db73b549e48e6f4b1bfd141e78fde2bf",
+    "mtime": 1796072022.8944178,
+    "seen": 1796072284.4362977,
+    "ast_hash": "66530cd05260542c37c38cb3443ec1ad",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Data/Migrations/SqlServer/20261130190334_InitialCreate.Designer.cs": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Data/Migrations/SqlServer/SqlServerAppDbContextModelSnapshot.cs": {
-    "mtime": 1796069313.5998254,
-    "seen": 1796069881.847611,
-    "ast_hash": "b7b474bbf47a13d2d80b5bb8652efc17",
+    "mtime": 1796072127.8185897,
+    "seen": 1796072284.436312,
+    "ast_hash": "a974eec53619d45d48d6fb5d5f8e2d5f",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Data/Migrations/Sqlite/20261130190327_InitialCreate.Designer.cs": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Data/Migrations/Sqlite/SqliteAppDbContextModelSnapshot.cs": {
-    "mtime": 1796069306.111825,
-    "seen": 1796069881.8476183,
-    "ast_hash": "6562d119eba60655c469bcdcc636671e",
+    "mtime": 1796072120.7545893,
+    "seen": 1796072284.4363265,
+    "ast_hash": "7c87e34231d952e36c389d1083ef2c88",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Data/ProviderContexts.cs": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Domain/Entities.cs": {
-    "mtime": 1796068474.9348989,
-    "seen": 1796069881.8476229,
-    "ast_hash": "9003d3dde59389709d37c7c38e6e53f3",
+    "mtime": 1796072022.8949971,
+    "seen": 1796072284.4363313,
+    "ast_hash": "b2df8e6dbd0af26656155c27c8e5f249",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Domain/Roles.cs": {
-    "mtime": 1796068948.9838037,
-    "seen": 1796069881.8476245,
-    "ast_hash": "0a8c737b22c45641b6764b171bd85403",
+    "mtime": 1796071942.374359,
+    "seen": 1796072284.436333,
+    "ast_hash": "0f67bd966217dfc540f0336f88713bbf",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Infrastructure/AppPageModel.cs": {
@@ -126,15 +126,15 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Admin/Atletas.cshtml": {
-    "mtime": 1796069033.6176467,
-    "seen": 1796069881.8476384,
-    "ast_hash": "00ce8497641062c632461c9c565337f5",
+    "mtime": 1796072060.6890132,
+    "seen": 1796072284.436349,
+    "ast_hash": "0b07ef5e73f9278f34c01e218cfbb4ba",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Admin/Atletas.cshtml.cs": {
-    "mtime": 1796069033.6173036,
-    "seen": 1796069881.8476396,
-    "ast_hash": "c01fda656a7d8c7db791dd3483c722ce",
+    "mtime": 1796072060.688486,
+    "seen": 1796072284.43635,
+    "ast_hash": "7e8328bd7ebd72842bf857467f68a9a3",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Admin/Citas.cshtml": {
@@ -474,8 +474,8 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Shared/_Flash.cshtml": {
-    "mtime": 1796063420.9584448,
-    "seen": 1796065587.4820554,
+    "mtime": 1796071990.8657775,
+    "seen": 1796072284.4364395,
     "ast_hash": "6f7c2a862708dadaa49bcff9b7981475",
     "semantic_hash": ""
   },
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Program.cs": {
-    "mtime": 1796068917.7956858,
-    "seen": 1796069881.8477287,
-    "ast_hash": "2fef9ff14494b5263bc9f9ccdaf07ef7",
+    "mtime": 1796072098.8749983,
+    "seen": 1796072284.4364474,
+    "ast_hash": "bce85b7aeb59209c7cee520f3e307332",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Properties/launchSettings.json": {
@@ -540,9 +540,9 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Services/FinanceService.cs": {
-    "mtime": 1796069780.6305737,
-    "seen": 1796069881.8477368,
-    "ast_hash": "813bba5755804a96364f72f0129fc98c",
+    "mtime": 1796072228.9755967,
+    "seen": 1796072284.4364574,
+    "ast_hash": "b8a0e212efa546b32f62fff525473246",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Services/Result.cs": {
@@ -624,15 +624,15 @@
     "semantic_hash": ""
   },
   "tests/Tribu360.Tests/Tribu360.Tests.csproj": {
-    "mtime": 1796063089.9140093,
-    "seen": 1796065587.4820778,
-    "ast_hash": "a23b6493f32172f437e541726f14a2c7",
+    "mtime": 1796072148.5865908,
+    "seen": 1796072284.4364815,
+    "ast_hash": "e2197b1abe9ff9049eb8142b6fede6d9",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796069873.1229117,
-    "seen": 1796069881.847758,
-    "ast_hash": "c8b950fb0c634435ae4f257f9f81745d",
+    "mtime": 1796072281.7502203,
+    "seen": 1796072284.436483,
+    "ast_hash": "0b7bf19fa00e773524dde1ac7ea85fcf",
     "semantic_hash": ""
   },
   "docs/CONTEXTO-CLIENTE.md": {
@@ -648,9 +648,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1796069873.1225748,
-    "seen": 1796069881.8477612,
-    "ast_hash": "7b96571115f05fb0f35b3bb46ff58088",
+    "mtime": 1796072281.7496753,
+    "seen": 1796072284.436486,
+    "ast_hash": "94179d34ec22a61123fea06613ded5b8",
     "semantic_hash": ""
   },
   "docs/brand/apple-touch-icon.png": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Cuenta/Olvide.cshtml": {
-    "mtime": 1796068948.9919293,
-    "seen": 1796069881.847688,
-    "ast_hash": "c1d2beb01571285ae6dad576b2bd7b01",
+    "mtime": 1796071990.862797,
+    "seen": 1796072284.4364035,
+    "ast_hash": "c6fc0d16de40ad512fa64d5bd494c974",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Cuenta/Olvide.cshtml.cs": {
@@ -822,15 +822,15 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Cuenta/Restablecer.cshtml.cs": {
-    "mtime": 1796068948.9934034,
-    "seen": 1796069881.847693,
-    "ast_hash": "a4002b2babf72bb0f68494caabfae5f9",
+    "mtime": 1796071942.3746104,
+    "seen": 1796072284.4364092,
+    "ast_hash": "e6f69217665271703b9e281844a00a52",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Notificaciones.cshtml": {
-    "mtime": 1796068701.8394506,
-    "seen": 1796069881.8477116,
-    "ast_hash": "7b0cc29fab3921c0eeb178dd47185363",
+    "mtime": 1796072098.8752997,
+    "seen": 1796072284.4364285,
+    "ast_hash": "3814aa2bf98e6f3e98ce3711348a563d",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Pages/Notificaciones.cshtml.cs": {
@@ -858,15 +858,15 @@
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Services/AthleteOnboardingService.cs": {
-    "mtime": 1796069780.630841,
-    "seen": 1796069881.8477318,
-    "ast_hash": "9f43b0d872c6ac829d61c97d4791b875",
+    "mtime": 1796072041.2741494,
+    "seen": 1796072284.4364514,
+    "ast_hash": "ea12172c98342db0314706509714dc43",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Services/EmailService.cs": {
-    "mtime": 1796068971.1576664,
-    "seen": 1796069881.847735,
-    "ast_hash": "3fbc35d783580ee5eb71420823bd1b2f",
+    "mtime": 1796072041.2744825,
+    "seen": 1796072284.4364555,
+    "ast_hash": "2523d0298ce82e59a72dc28bb788fd3d",
     "semantic_hash": ""
   },
   "src/Tribu360.Web/Services/ExchangeRateService.cs": {
@@ -903,6 +903,60 @@
     "mtime": 1796069266.5004165,
     "seen": 1796069881.8477514,
     "ast_hash": "b338954a7ab3b0826dfbb500d6d9c638",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Data/Migrations/SqlServer/20261130205527_ClaveTemporal.Designer.cs": {
+    "mtime": 1796072127.8145897,
+    "seen": 1796072284.4363081,
+    "ast_hash": "3ec3bb39ddce3db8b499329d69df94b4",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Data/Migrations/SqlServer/20261130205527_ClaveTemporal.cs": {
+    "mtime": 1796072127.8145897,
+    "seen": 1796072284.4363098,
+    "ast_hash": "2948b5916f306b63719d6bb4d5b1f0da",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Data/Migrations/Sqlite/20261130205520_ClaveTemporal.Designer.cs": {
+    "mtime": 1796072120.7545893,
+    "seen": 1796072284.436323,
+    "ast_hash": "6d94f77a1a7597ad8a290a9fb0517455",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Data/Migrations/Sqlite/20261130205520_ClaveTemporal.cs": {
+    "mtime": 1796072120.7545893,
+    "seen": 1796072284.4363244,
+    "ast_hash": "fe67b4c15cb2a6a05f89d9f73151dc8d",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Infrastructure/PasswordChangeEnforcement.cs": {
+    "mtime": 1796072098.8575294,
+    "seen": 1796072284.4363427,
+    "ast_hash": "09bf5251e51cf0f3722c7429fba6efad",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Pages/Cuenta/CambiarClave.cshtml": {
+    "mtime": 1796072098.8753688,
+    "seen": 1796072284.4363983,
+    "ast_hash": "7e9547fcc033769b2e0a4a4db060c56f",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Pages/Cuenta/CambiarClave.cshtml.cs": {
+    "mtime": 1796072098.8590136,
+    "seen": 1796072284.4363997,
+    "ast_hash": "48ed2de4a406bddeffd4a01ca5968c47",
+    "semantic_hash": ""
+  },
+  "src/Tribu360.Web/Services/PasswordGenerator.cs": {
+    "mtime": 1796072022.8745835,
+    "seen": 1796072284.43646,
+    "ast_hash": "7aa9cf8335428772f1639588892e480a",
+    "semantic_hash": ""
+  },
+  "tests/Tribu360.Tests/ReviewFixesTests.cs": {
+    "mtime": 1796072181.2065928,
+    "seen": 1796072284.436478,
+    "ast_hash": "97dbaff1f662c387db5dc907f01612d8",
     "semantic_hash": ""
   }
 }

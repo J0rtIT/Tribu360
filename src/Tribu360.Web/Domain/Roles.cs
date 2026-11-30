@@ -22,4 +22,6 @@ public static class RateLimits
 {
     /// <summary>Recuperación y restablecimiento de contraseña: 5 intentos por IP cada 15 minutos.</summary>
     public const string Account = "cuenta";
+    public const int AccountPermits = 5;
+    public static readonly TimeSpan AccountWindow = TimeSpan.FromMinutes(15);
 }

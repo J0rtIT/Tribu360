@@ -9,6 +9,8 @@ using Tribu360.Web.Services;
 namespace Tribu360.Web.Pages.Cuenta;
 
 /// <summary>Crear la contraseña (invitación) o restablecerla con el enlace enviado por correo.</summary>
+/// <remarks>El límite va en la clase: Razor Pages no toma atributos de endpoint de los métodos handler.</remarks>
+[EnableRateLimiting(RateLimits.Account)]
 public class RestablecerModel(UserManager<ApplicationUser> users) : PageModel
 {
     public class InputModel
@@ -34,7 +36,6 @@ public class RestablecerModel(UserManager<ApplicationUser> users) : PageModel
         Input.Code = code ?? "";
     }
 
-    [EnableRateLimiting(RateLimits.Account)]
     public async Task<IActionResult> OnPostAsync()
     {
         if (!ModelState.IsValid) return Page();

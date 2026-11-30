@@ -22,7 +22,8 @@ builder.Services
         o.SignIn.RequireConfirmedAccount = false;
     })
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders();
+    .AddDefaultTokenProviders()
+    .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>();
 
 // Los enlaces de invitación y de restablecimiento vencen a los 3 días.
 builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromDays(3));
@@ -31,13 +32,16 @@ builder.Services.AddOptions<EmailOptions>().Bind(builder.Configuration.GetSectio
 builder.Services.AddSingleton<IValidateOptions<EmailOptions>, EmailOptionsValidator>();
 builder.Services.AddSingleton<IEmailSender, EmailSender>();
 
-// Límite por IP para formularios que envían correo o validan enlaces.
+// Límite por IP para los formularios que envían correo o validan enlaces. Solo cuentan los envíos (POST):
+// abrir o recargar la página no consume intentos.
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.AddPolicy(RateLimits.Account, http => RateLimitPartition.GetFixedWindowLimiter(
-        http.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(15), QueueLimit = 0 }));
+    o.AddPolicy(RateLimits.Account, http => HttpMethods.IsPost(http.Request.Method)
+        ? RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = RateLimits.AccountPermits, Window = RateLimits.AccountWindow, QueueLimit = 0 })
+        : RateLimitPartition.GetNoLimiter("lectura"));
 });
 
 builder.Services.ConfigureApplicationCookie(o =>
@@ -67,6 +71,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizePage("/Personal/Jornada", Policies.Staff);
     o.Conventions.AuthorizePage("/Comunidad");
     o.Conventions.AuthorizePage("/Notificaciones");
+    o.Conventions.AuthorizePage("/Cuenta/CambiarClave");
 });
 
 builder.Services.AddSingleton(TimeProvider.System);
@@ -99,6 +104,7 @@ app.UseSecurityHeaders();
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
+app.UsePasswordChangeEnforcement();
 app.UseAuthorization();
 app.UseRateLimiter();
 
